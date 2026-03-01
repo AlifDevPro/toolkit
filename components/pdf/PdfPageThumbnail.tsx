@@ -96,6 +96,7 @@ export default function PdfPageThumbnail({
         await page.render({
           canvasContext: ctx,
           viewport: scaledViewport,
+          canvas,
         }).promise;
         
         if (cancelled) return;

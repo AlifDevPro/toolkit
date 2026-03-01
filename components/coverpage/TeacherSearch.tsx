@@ -63,7 +63,7 @@ export default function TeacherSearch({
   }, []);
 
   const handleSelectTeacher = async (t: Teacher) => {
-    const profileUrl = `https://faculty.daffodilvarsity.edu.bd/profile/${t.department.toLowerCase()}/${t.teacherApiId}.html`;
+    const profileUrl = `https://faculty.daffodilvarsity.edu.bd/profile/${(t.department ?? "").toLowerCase()}/${t.teacherApiId}.html`;
     
     setFetchingProfile(true);
     setShowDropdown(false);

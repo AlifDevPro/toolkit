@@ -249,7 +249,7 @@ export default function AssignmentPageLayout() {
             files.map(async (f) => new Uint8Array(await f.arrayBuffer()))
           );
           const mergedBytes = await mergePDFsWithNormalization(fileBytes);
-          const blob = new Blob([mergedBytes], { type: "application/pdf" });
+          const blob = new Blob([mergedBytes as BlobPart], { type: "application/pdf" });
           const url = URL.createObjectURL(blob);
           if (!cancelled) {
             setPreviewUrl((prev) => {

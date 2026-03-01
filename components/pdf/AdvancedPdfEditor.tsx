@@ -107,7 +107,7 @@ export default function AdvancedPdfEditor() {
       }
 
       const mergedBytes = await merged.save();
-      const blob = new Blob([mergedBytes], { type: "application/pdf" });
+      const blob = new Blob([mergedBytes as BlobPart], { type: "application/pdf" });
       const url = URL.createObjectURL(blob);
 
       setMergedPdfUrl((prev) => {
