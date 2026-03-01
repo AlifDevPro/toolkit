@@ -54,30 +54,47 @@ export default function ProfileForm() {
       try {
         const loadId = searchParams.get("load");
 
-        // If load param exists, try to load that specific profile from localStorage
+        // If load param exists, try to load that specific profile from localStorage or MongoDB
         if (loadId) {
           const localProfiles = getProfiles();
-          const found = localProfiles.find((p) => p.studentId === loadId);
-          if (found) {
+          const foundLocal = localProfiles.find((p) => p.studentId === loadId);
+          if (foundLocal) {
             setLoadedFromLocal({ loadId });
             form.reset({
-              studentName: found.studentName,
-              studentId: found.studentId,
-              department: found.department,
-              section: found.section,
-              semester: found.semester,
-              batch: found.batch,
+              studentName: foundLocal.studentName,
+              studentId: foundLocal.studentId,
+              department: foundLocal.department,
+              section: foundLocal.section,
+              semester: foundLocal.semester,
+              batch: foundLocal.batch,
               university: DEFAULT_UNIVERSITY,
             });
             setIsLoading(false);
             return;
           }
+          // Not in local — check MongoDB for matching profile (e.g. Edit from shared link)
+          const result = await getStudentProfiles();
+          if (result.success && result.data.length > 0) {
+            const foundRemote = result.data.find((p) => p.studentId === loadId);
+            if (foundRemote) {
+              setLoadedFromLocal(null);
+              form.reset({
+                studentName: foundRemote.studentName,
+                studentId: foundRemote.studentId,
+                department: foundRemote.department,
+                section: foundRemote.section,
+                semester: foundRemote.semester,
+                batch: foundRemote.batch,
+                university: DEFAULT_UNIVERSITY,
+              });
+              setIsLoading(false);
+              return;
+            }
+          }
         }
 
-        // Load from MongoDB or store — treat as main profile (not local-only)
+        // Load main profile from MongoDB or store
         setLoadedFromLocal(null);
-
-        // Otherwise, load from MongoDB or store
         const result = await getStudentProfiles();
         if (result.success && result.data.length > 0) {
           const latest = result.data[0];

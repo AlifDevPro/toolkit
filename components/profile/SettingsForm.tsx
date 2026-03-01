@@ -1,30 +1,78 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { Session } from "next-auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { User, Mail, Shield, Trash2, Edit } from "lucide-react";
-import { useLocalProfiles } from "@/hooks/useLocalProfiles";
+import { useLocalProfiles, type StudentProfileLocal } from "@/hooks/useLocalProfiles";
+import { getStudentProfiles, deleteStudentProfile, clearAllStudentProfiles } from "@/actions/student.actions";
 import { useRouter } from "next/navigation";
+
+function mergeProfiles(
+  local: StudentProfileLocal[],
+  remote: { studentId: string; studentName: string; department: string; section: string; semester: string; batch: string; lastUsed: string }[]
+): StudentProfileLocal[] {
+  const byId = new Map<string, StudentProfileLocal>();
+  const toProfile = (p: StudentProfileLocal | (typeof remote)[0]): StudentProfileLocal => ({
+    studentId: p.studentId,
+    studentName: p.studentName,
+    department: p.department,
+    section: p.section,
+    semester: p.semester,
+    batch: p.batch,
+    lastUsed: "lastUsed" in p && typeof p.lastUsed === "string" ? p.lastUsed : new Date().toISOString(),
+  });
+  for (const p of [...local, ...remote]) {
+    const prof = toProfile(p);
+    const existing = byId.get(prof.studentId);
+    if (!existing || new Date(prof.lastUsed) > new Date(existing.lastUsed)) {
+      byId.set(prof.studentId, prof);
+    }
+  }
+  return Array.from(byId.values()).sort(
+    (a, b) => new Date(b.lastUsed).getTime() - new Date(a.lastUsed).getTime()
+  );
+}
 
 export default function SettingsForm({ session }: { session: Session }) {
   const { getProfiles, clearProfiles, removeProfile } = useLocalProfiles();
-  const [localProfiles, setLocalProfiles] = useState(getProfiles());
+  const [profiles, setProfiles] = useState<StudentProfileLocal[]>([]);
   const router = useRouter();
 
-  const handleClearProfiles = () => {
-    if (confirm("Are you sure you want to clear all saved profiles? This cannot be undone.")) {
-      clearProfiles();
-      setLocalProfiles([]);
-    }
+  const loadProfiles = () => {
+    const local = getProfiles();
+    getStudentProfiles().then((res) => {
+      if (res.success && res.data.length > 0) {
+        setProfiles(mergeProfiles(local, res.data));
+      } else {
+        setProfiles(local);
+      }
+    });
   };
 
-  const handleDeleteProfile = (studentId: string) => {
-    if (confirm("Delete this profile?")) {
-      removeProfile(studentId);
-      setLocalProfiles(getProfiles());
+  useEffect(() => {
+    loadProfiles();
+  }, []);
+
+  const handleClearProfiles = async () => {
+    if (!confirm("Are you sure you want to clear all saved profiles? This cannot be undone.")) return;
+    clearProfiles();
+    await clearAllStudentProfiles();
+    setProfiles(getProfiles());
+  };
+
+  const handleDeleteProfile = async (studentId: string) => {
+    if (!confirm("Delete this profile?")) return;
+    removeProfile(studentId);
+    await deleteStudentProfile(studentId);
+    const local = getProfiles();
+    const res = await getStudentProfiles();
+    if (res.success && res.data.length > 0) {
+      setProfiles(mergeProfiles(local, res.data));
+    } else {
+      setProfiles(local);
     }
   };
 
@@ -76,13 +124,13 @@ export default function SettingsForm({ session }: { session: Session }) {
         <CardHeader>
           <CardTitle>Saved Profiles</CardTitle>
           <CardDescription>
-            You have {localProfiles.length} profile{localProfiles.length !== 1 ? "s" : ""} saved locally
+            You have {profiles.length} saved profile{profiles.length !== 1 ? "s" : ""} (local & account)
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {localProfiles.length > 0 ? (
+          {profiles.length > 0 ? (
             <div className="space-y-3">
-              {localProfiles.map((profile) => (
+              {profiles.map((profile) => (
                 <div
                   key={profile.studentId}
                   className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 p-4 transition-colors hover:border-gray-300"
@@ -120,7 +168,7 @@ export default function SettingsForm({ session }: { session: Session }) {
                 </div>
               ))}
               <div className="flex justify-between border-t border-gray-200 pt-4">
-                <p className="text-sm text-gray-600">{localProfiles.length} saved profile{localProfiles.length !== 1 ? "s" : ""}</p>
+                <p className="text-sm text-gray-600">{profiles.length} saved profile{profiles.length !== 1 ? "s" : ""}</p>
                 <Button
                   variant="outline"
                   size="sm"

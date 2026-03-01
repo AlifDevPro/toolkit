@@ -53,6 +53,40 @@ export async function saveStudentProfile(data: z.infer<typeof profileSchema>) {
   }
 }
 
+export async function deleteStudentProfile(studentId: string) {
+  try {
+    const session = await auth();
+    if (!session?.user?.email) return { success: true };
+
+    await connectDB();
+    const User = (await import("@/models/User.model")).default;
+    const user = await User.findOne({ email: session.user.email }).select("_id").lean();
+    if (!user?._id) return { success: true };
+
+    await StudentProfile.deleteOne({ userId: user._id, studentId });
+    return { success: true };
+  } catch {
+    return { success: false, error: "Failed to delete profile" };
+  }
+}
+
+export async function clearAllStudentProfiles() {
+  try {
+    const session = await auth();
+    if (!session?.user?.email) return { success: true };
+
+    await connectDB();
+    const User = (await import("@/models/User.model")).default;
+    const user = await User.findOne({ email: session.user.email }).select("_id").lean();
+    if (!user?._id) return { success: true };
+
+    await StudentProfile.deleteMany({ userId: user._id });
+    return { success: true };
+  } catch {
+    return { success: false, error: "Failed to clear profiles" };
+  }
+}
+
 export async function getStudentProfiles() {
   try {
     const session = await auth();

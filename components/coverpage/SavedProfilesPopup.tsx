@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useLocalProfiles, type StudentProfileLocal } from "@/hooks/useLocalProfiles";
-import { getStudentProfiles } from "@/actions/student.actions";
+import { getStudentProfiles, deleteStudentProfile } from "@/actions/student.actions";
 import { X, User, GraduationCap, Edit, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
@@ -56,14 +56,19 @@ export default function SavedProfilesPopup({ onSelect }: SavedProfilesPopupProps
 
   useEffect(() => {
     loadProfiles();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleDelete = (e: React.MouseEvent, studentId: string) => {
+  const handleDelete = async (e: React.MouseEvent, studentId: string) => {
     e.stopPropagation();
-    if (confirm("Delete this profile?")) {
-      removeProfile(studentId);
-      loadProfiles();
+    if (!confirm("Delete this profile?")) return;
+    removeProfile(studentId);
+    await deleteStudentProfile(studentId);
+    const local = getProfiles();
+    const res = await getStudentProfiles();
+    if (res.success && res.data.length > 0) {
+      setProfiles(mergeProfiles(local, res.data));
+    } else {
+      setProfiles(local);
     }
   };
 
