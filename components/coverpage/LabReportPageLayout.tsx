@@ -101,7 +101,6 @@ export default function LabReportPageLayout() {
       courseTitle: coverStore.courseTitle,
       experimentName: "",
       experimentNumber: "",
-      experimentDate: "",
       labPartnerNames: "",
       submissionDate: coverStore.submissionDate || new Date().toISOString().split("T")[0],
     },
