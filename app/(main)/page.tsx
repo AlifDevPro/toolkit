@@ -24,18 +24,31 @@ const websiteSchema = {
   "@graph": [
     {
       "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
       name: "DIU Toolkit",
       alternateName: "Daffodil International University Toolkit",
       url: siteUrl,
       description:
         "Free online toolkit for Daffodil International University (DIU) students. Generate cover pages, merge PDFs, edit assignments and more.",
+      publisher: { "@id": `${siteUrl}/#organization` },
     },
     {
       "@type": "Organization",
+      "@id": `${siteUrl}/#organization`,
       name: "DIU Toolkit",
       url: siteUrl,
       logo: `${siteUrl}/diulogo.png`,
       description: "A free student productivity platform for Daffodil International University students.",
+    },
+    {
+      "@type": "ItemList",
+      "itemListElement": [
+        { "@type": "ListItem", position: 1, name: "Assignment", item: `${siteUrl}/assignment` },
+        { "@type": "ListItem", position: 2, name: "Lab Report", item: `${siteUrl}/lab-report` },
+        { "@type": "ListItem", position: 3, name: "Final Lab Report", item: `${siteUrl}/final-lab-report` },
+        { "@type": "ListItem", position: 4, name: "PDF Tools", item: `${siteUrl}/pdf-tools` },
+        { "@type": "ListItem", position: 5, name: "About", item: `${siteUrl}/about` },
+      ],
     },
   ],
 };

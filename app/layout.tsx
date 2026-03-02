@@ -27,6 +27,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  applicationName: "DIU Toolkit",
   title: {
     default: "DIU Toolkit – Free Tools for Daffodil International University",
     template: "%s | DIU Toolkit",
