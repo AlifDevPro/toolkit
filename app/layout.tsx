@@ -73,32 +73,33 @@ export const metadata: Metadata = {
   manifest: "/site.webmanifest",
 };
 
-const brandSchema = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": `${siteUrl}/#website`,
-      name: "DIU Toolkit",
-      alternateName: "Daffodil International University Toolkit",
-      url: siteUrl,
-      publisher: { "@id": `${siteUrl}/#organization` },
-    },
-    {
-      "@type": "Organization",
-      "@id": `${siteUrl}/#organization`,
-      name: "DIU Toolkit",
-      url: siteUrl,
-      logo: `${siteUrl}/diulogo.png`,
-    },
-  ],
-};
-
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const baseUrl = typeof siteUrl === "string" && siteUrl ? siteUrl : "https://diutoolkit.xyz";
+  const brandSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${baseUrl}/#website`,
+        name: "DIU Toolkit",
+        alternateName: "Daffodil International University Toolkit",
+        url: baseUrl,
+        publisher: { "@id": `${baseUrl}/#organization` },
+      },
+      {
+        "@type": "Organization",
+        "@id": `${baseUrl}/#organization`,
+        name: "DIU Toolkit",
+        url: baseUrl,
+        logo: `${baseUrl}/diulogo.png`,
+      },
+    ],
+  };
+
   return (
     <html
       lang="en"
