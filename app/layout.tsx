@@ -4,6 +4,7 @@ import { Merriweather, DM_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { siteUrl, defaultKeywords, brandColor } from "@/lib/seo";
 import { WarmupTrigger } from "@/components/WarmupTrigger";
+import { JsonLd } from "@/components/seo/JsonLd";
 
 const merriweather = Merriweather({
   subsets: ["latin"],
@@ -72,6 +73,27 @@ export const metadata: Metadata = {
   manifest: "/site.webmanifest",
 };
 
+const brandSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      name: "DIU Toolkit",
+      alternateName: "Daffodil International University Toolkit",
+      url: siteUrl,
+      publisher: { "@id": `${siteUrl}/#organization` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${siteUrl}/#organization`,
+      name: "DIU Toolkit",
+      url: siteUrl,
+      logo: `${siteUrl}/diulogo.png`,
+    },
+  ],
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -88,6 +110,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://www.googletagmanager.com" />
       </head>
       <body className="min-h-screen font-sans antialiased" suppressHydrationWarning>
+        <JsonLd data={brandSchema} />
         <WarmupTrigger />
         {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && (
           <>
