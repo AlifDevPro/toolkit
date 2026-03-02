@@ -3,6 +3,7 @@ import Script from "next/script";
 import { Merriweather, DM_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { siteUrl, defaultKeywords, brandColor } from "@/lib/seo";
+import { WarmupTrigger } from "@/components/WarmupTrigger";
 
 const merriweather = Merriweather({
   subsets: ["latin"],
@@ -87,6 +88,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://www.googletagmanager.com" />
       </head>
       <body className="min-h-screen font-sans antialiased" suppressHydrationWarning>
+        <WarmupTrigger />
         {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && (
           <>
             <Script
