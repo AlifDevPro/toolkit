@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
 import connectDB from "@/lib/mongodb";
-import CoverPage from "@/models/CoverPage.model";
 import User from "@/models/User.model";
+import GenerationStats from "@/models/GenerationStats.model";
 import groq from "@/lib/groq";
+
+function toDateString(d: Date) {
+  return d.toISOString().slice(0, 10);
+}
 
 export async function GET() {
   try {
@@ -12,19 +16,31 @@ export async function GET() {
     await connectDB();
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-    const [totalUsers, totalGenerations, byType, byDepartment, recent] = await Promise.all([
+    const fromStr = toDateString(thirtyDaysAgo);
+
+    const [totalUsers, docs] = await Promise.all([
       User.countDocuments(),
-      CoverPage.countDocuments({ generatedAt: { $gte: thirtyDaysAgo } }),
-      CoverPage.aggregate([{ $group: { _id: "$type", count: { $sum: 1 } } }]),
-      CoverPage.aggregate([{ $group: { _id: "$department", count: { $sum: 1 } } }]),
-      CoverPage.find().sort({ generatedAt: -1 }).limit(10).lean(),
+      GenerationStats.find({ date: { $gte: fromStr } }).lean(),
     ]);
+
+    const totalGenerationsLast30Days = docs.reduce((s, d) => s + (d.count ?? 0), 0);
+    const byType: Record<string, number> = {};
+    const byDepartment: Record<string, number> = {};
+    for (const d of docs) {
+      for (const [k, v] of Object.entries(d.byType ?? {})) {
+        byType[k] = (byType[k] ?? 0) + (typeof v === "number" ? v : 0);
+      }
+      for (const [k, v] of Object.entries(d.byDepartment ?? {})) {
+        byDepartment[k] = (byDepartment[k] ?? 0) + (typeof v === "number" ? v : 0);
+      }
+    }
+
     const stats = {
       totalUsers,
-      totalGenerationsLast30Days: totalGenerations,
-      byType: Object.fromEntries(byType.map((t: { _id: string; count: number }) => [t._id, t.count])),
-      byDepartment: Object.fromEntries(byDepartment.map((d: { _id: string; count: number }) => [d._id, d.count])),
-      recentSample: recent,
+      totalGenerationsLast30Days,
+      byType,
+      byDepartment,
+      recentSample: docs.slice(-10).reverse(),
     };
     const stream = await groq.chat.completions.create({
       model: "llama-3.3-70b-versatile",

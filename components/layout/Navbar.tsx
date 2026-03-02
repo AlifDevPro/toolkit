@@ -48,6 +48,12 @@ export default function Navbar({
           >
             PDF Tools
           </Link>
+          <Link
+            href="/about"
+            className="text-sm text-muted-foreground hover:text-foreground"
+          >
+            About
+          </Link>
           {session?.user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

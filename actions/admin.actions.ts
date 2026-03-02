@@ -2,8 +2,12 @@
 
 import connectDB from "@/lib/mongodb";
 import User from "@/models/User.model";
-import CoverPage from "@/models/CoverPage.model";
+import GenerationStats from "@/models/GenerationStats.model";
 import { startOfDay, startOfWeek, startOfMonth } from "date-fns";
+
+function toDateString(d: Date) {
+  return d.toISOString().slice(0, 10);
+}
 
 export interface AdminStats {
   totalUsers: number;
@@ -16,12 +20,21 @@ export async function getAdminStats(): Promise<{ success: boolean; data: AdminSt
   try {
     await connectDB();
     const now = new Date();
-    const [totalUsers, generatedToday, generatedThisWeek, generatedThisMonth] = await Promise.all([
+    const todayStr = toDateString(startOfDay(now));
+    const weekStr = toDateString(startOfWeek(now));
+    const monthStr = toDateString(startOfMonth(now));
+
+    const [totalUsers, todayDoc, weekDocs, monthDocs] = await Promise.all([
       User.countDocuments(),
-      CoverPage.countDocuments({ generatedAt: { $gte: startOfDay(now) } }),
-      CoverPage.countDocuments({ generatedAt: { $gte: startOfWeek(now) } }),
-      CoverPage.countDocuments({ generatedAt: { $gte: startOfMonth(now) } }),
+      GenerationStats.findOne({ date: todayStr }).select("count").lean(),
+      GenerationStats.find({ date: { $gte: weekStr } }).select("count").lean(),
+      GenerationStats.find({ date: { $gte: monthStr } }).select("count").lean(),
     ]);
+
+    const generatedToday = todayDoc?.count ?? 0;
+    const generatedThisWeek = weekDocs.reduce((s, d) => s + (d.count ?? 0), 0);
+    const generatedThisMonth = monthDocs.reduce((s, d) => s + (d.count ?? 0), 0);
+
     return {
       success: true,
       data: { totalUsers, generatedToday, generatedThisWeek, generatedThisMonth },
@@ -61,20 +74,28 @@ export async function getAdminChartData(): Promise<{
     await connectDB();
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-    const daily = await CoverPage.aggregate([
-      { $match: { generatedAt: { $gte: thirtyDaysAgo } } },
-      { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$generatedAt" } }, count: { $sum: 1 } } },
-      { $sort: { _id: 1 } },
-    ]);
-    const byType = await CoverPage.aggregate([{ $group: { _id: "$type", count: { $sum: 1 } } }]);
-    const byDepartment = await CoverPage.aggregate([{ $group: { _id: "$department", count: { $sum: 1 } } }]);
+    const fromStr = toDateString(thirtyDaysAgo);
+
+    const docs = await GenerationStats.find({ date: { $gte: fromStr } })
+      .sort({ date: 1 })
+      .lean();
+
+    const daily = docs.map((d) => ({ date: d.date, count: d.count ?? 0 }));
+
+    const byType: Record<string, number> = {};
+    const byDepartment: Record<string, number> = {};
+    for (const d of docs) {
+      for (const [k, v] of Object.entries(d.byType ?? {})) {
+        byType[k] = (byType[k] ?? 0) + (typeof v === "number" ? v : 0);
+      }
+      for (const [k, v] of Object.entries(d.byDepartment ?? {})) {
+        byDepartment[k] = (byDepartment[k] ?? 0) + (typeof v === "number" ? v : 0);
+      }
+    }
+
     return {
       success: true,
-      data: {
-        daily: daily.map((d) => ({ date: d._id, count: d.count })),
-        byType: Object.fromEntries(byType.map((t) => [t._id, t.count])),
-        byDepartment: Object.fromEntries(byDepartment.map((d) => [d._id, d.count])),
-      },
+      data: { daily, byType, byDepartment },
     };
   } catch (err) {
     return { success: false, data: null, error: String(err) };

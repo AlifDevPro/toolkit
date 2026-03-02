@@ -49,7 +49,8 @@ export default function LabReportClient() {
           experimentDate: data.experimentDate,
           labPartnerNames: data.labPartnerNames,
         };
-        const bytes = await generateCoverPdf(coverData);
+        const templateId = useCoverPageStore.getState().selectedTemplate;
+        const bytes = await generateCoverPdf(coverData, templateId);
         usePdfStore.getState().setCoverPdfBytes(ROUTE, bytes);
         usePdfStore.getState().setPages(ROUTE, [{ id: "cover-0", fileIndex: -1, pageIndex: 0 }]);
         await logCoverPageGeneration({

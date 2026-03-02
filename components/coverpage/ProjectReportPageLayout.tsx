@@ -31,6 +31,7 @@ import TeacherSearch from "./TeacherSearch";
 import StudentNameSearch from "./StudentNameSearch";
 import PdfFileList from "@/components/pdf/PdfFileList";
 import SavedProfilesPopup from "./SavedProfilesPopup";
+import TemplateSelector from "./TemplateSelector";
 import type { StudentProfileLocal } from "@/hooks/useLocalProfiles";
 import { getStudentProfiles } from "@/actions/student.actions";
 
@@ -153,7 +154,8 @@ export default function ProjectReportPageLayout() {
         supervisor: data.supervisor,
         coSupervisor: data.coSupervisor,
       };
-      const coverBytes = await generateCoverPdf(coverData);
+      const templateId = useCoverPageStore.getState().selectedTemplate;
+      const coverBytes = await generateCoverPdf(coverData, templateId);
       
       if (files.length > 0) {
         const resultBytes = await mergeCoverWithPdfs(coverBytes, files);
@@ -299,6 +301,7 @@ export default function ProjectReportPageLayout() {
 
       <div className="flex min-w-0 flex-1 flex-col gap-6 lg:w-1/2">
         <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+          <TemplateSelector type="project-report" />
           <h3 className="mb-3 font-semibold text-gray-900">Preview</h3>
           <div className="min-h-[360px] overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
             {previewUrl ? <iframe src={`${previewUrl}#toolbar=0&navpanes=0&view=Fit`} title="PDF preview" className="h-[480px] w-full border-0" /> : (

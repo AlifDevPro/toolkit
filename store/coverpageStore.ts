@@ -1,5 +1,7 @@
 import { create } from "zustand";
 
+export type CoverTemplateId = "default" | "diu" | "minimal";
+
 interface CoverPageState {
   teacherName: string;
   teacherDesignation: string;
@@ -8,7 +10,9 @@ interface CoverPageState {
   courseTitle: string;
   courseCode: string;
   submissionDate: string;
+  selectedTemplate: CoverTemplateId;
   setField: (field: string, value: string) => void;
+  setTemplate: (id: CoverTemplateId) => void;
   reset: () => void;
 }
 
@@ -20,7 +24,10 @@ const initialState = {
   courseTitle: "",
   courseCode: "",
   submissionDate: "",
+  selectedTemplate: "diu" as CoverTemplateId,
 };
+
+const initialForReset = { ...initialState };
 
 export const useCoverPageStore = create<CoverPageState>((set) => ({
   ...initialState,
@@ -29,5 +36,6 @@ export const useCoverPageStore = create<CoverPageState>((set) => ({
       ...state,
       [field]: value,
     })),
-  reset: () => set(initialState),
+  setTemplate: (id) => set({ selectedTemplate: id }),
+  reset: () => set((s) => ({ ...s, ...initialForReset })),
 }));

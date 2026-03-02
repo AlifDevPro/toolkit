@@ -1,10 +1,8 @@
 "use server";
 
 import connectDB from "@/lib/mongodb";
-import { auth } from "@/lib/auth";
-import CoverPage from "@/models/CoverPage.model";
+import GenerationStats from "@/models/GenerationStats.model";
 import { z } from "zod";
-import mongoose from "mongoose";
 
 const logSchema = z.object({
   type: z.enum(["assignment", "lab-report", "project-report"]),
@@ -15,29 +13,27 @@ const logSchema = z.object({
   semester: z.string(),
 });
 
+/** Increment daily generation count — one document per day, no unbounded growth. */
 export async function logCoverPageGeneration(data: z.infer<typeof logSchema>) {
   try {
     const parsed = logSchema.safeParse(data);
     if (!parsed.success) return { success: false, error: "Invalid data" };
 
     await connectDB();
-    const session = await auth();
-    let userId: mongoose.Types.ObjectId | null = null;
-    if (session?.user?.email) {
-      const User = (await import("@/models/User.model")).default;
-      const user = await User.findOne({ email: session.user.email }).select("_id").lean();
-      if (user?._id) userId = user._id as mongoose.Types.ObjectId;
-    }
+    const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+    const departmentKey = parsed.data.department.replace(/[.$]/g, "_"); // safe for MongoDB keys
 
-    await CoverPage.create({
-      userId,
-      type: parsed.data.type,
-      department: parsed.data.department,
-      teacherName: parsed.data.teacherName,
-      courseTitle: parsed.data.courseTitle,
-      courseCode: parsed.data.courseCode,
-      semester: parsed.data.semester,
-    });
+    await GenerationStats.updateOne(
+      { date: today },
+      {
+        $inc: {
+          count: 1,
+          [`byType.${parsed.data.type}`]: 1,
+          [`byDepartment.${departmentKey}`]: 1,
+        },
+      },
+      { upsert: true }
+    );
     return { success: true };
   } catch {
     return { success: false, error: "Failed to log" };
