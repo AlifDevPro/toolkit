@@ -52,10 +52,11 @@ export const metadata: Metadata = {
       "DIU Toolkit is a free online platform for Daffodil International University students. Generate cover pages, merge PDFs, edit assignments and more — all in one place.",
     images: [
       {
-        url: "/opengraph-image",
+        url: `${siteUrl}/opengraph-image`,
         width: 1200,
         height: 630,
         alt: "DIU Toolkit – Free tools for Daffodil International University students",
+        type: "image/png",
       },
     ],
   },
@@ -64,7 +65,7 @@ export const metadata: Metadata = {
     title: "DIU Toolkit – Free Tools for Daffodil International University",
     description:
       "DIU Toolkit is a free online platform for Daffodil International University students. Generate cover pages, merge PDFs, edit assignments and more.",
-    images: ["/opengraph-image"],
+    images: [`${siteUrl}/opengraph-image`],
   },
   manifest: "/site.webmanifest",
 };
