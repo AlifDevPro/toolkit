@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useStudentStore } from "@/store/studentStore";
@@ -24,8 +24,6 @@ import {
   Paperclip,
   Upload,
   Download,
-  Plus,
-  Trash2,
 } from "lucide-react";
 import TeacherSearch from "./TeacherSearch";
 import StudentNameSearch from "./StudentNameSearch";
@@ -35,9 +33,9 @@ import TemplateSelector from "./TemplateSelector";
 import type { StudentProfileLocal } from "@/hooks/useLocalProfiles";
 import { getStudentProfiles } from "@/actions/student.actions";
 
-const ROUTE = "/project-report";
+const ROUTE = "/final-lab-report";
 
-const projectReportSchema = z.object({
+const finalLabReportSchema = z.object({
   studentName: z.string().min(1, "Required"),
   studentId: z.string().min(1, "Required"),
   section: z.string().min(1, "Required"),
@@ -48,18 +46,15 @@ const projectReportSchema = z.object({
   teacherDesignation: z.string().min(1, "Required"),
   teacherDepartment: z.string().min(1, "Required"),
   teacherUniversity: z.string().min(1, "Required"),
-  projectTitle: z.string().min(1, "Required"),
+  experimentName: z.string().min(1, "Required"),
+  experimentNumber: z.string().min(1, "Required"),
+  labPartnerNames: z.string().optional(),
   courseCode: z.string().min(1, "Required"),
   courseTitle: z.string().min(1, "Required"),
-  groupMembers: z.array(z.object({ name: z.string() })).min(1),
-  projectDurationStart: z.string().min(1, "Required"),
-  projectDurationEnd: z.string().min(1, "Required"),
-  supervisor: z.string().min(1, "Required"),
-  coSupervisor: z.string().optional(),
   submissionDate: z.string().min(1, "Required"),
 });
 
-type FormData = z.infer<typeof projectReportSchema>;
+type FormData = z.infer<typeof finalLabReportSchema>;
 
 export default function ProjectReportPageLayout() {
   const [isGenerating, setIsGenerating] = React.useState(false);
@@ -69,8 +64,9 @@ export default function ProjectReportPageLayout() {
   const studentStore = useStudentStore.getState();
   const coverStore = useCoverPageStore.getState();
   const { saveProfile, getProfiles } = useLocalProfiles();
-  const { coverPdfBytes, files } = usePdfStore(selectWorkspace(ROUTE));
+  const { coverPdfBytes, coverOnlyBytes, files } = usePdfStore(selectWorkspace(ROUTE));
   const setCoverPdfBytes = (b: Uint8Array | null) => usePdfStore.getState().setCoverPdfBytes(ROUTE, b);
+  const setCoverOnlyBytes = (b: Uint8Array | null) => usePdfStore.getState().setCoverOnlyBytes(ROUTE, b);
   const setFiles = (f: File[]) => usePdfStore.getState().setFiles(ROUTE, f);
 
   useEffect(() => {
@@ -89,7 +85,7 @@ export default function ProjectReportPageLayout() {
   }, []);
 
   const form = useForm<FormData>({
-    resolver: zodResolver(projectReportSchema),
+    resolver: zodResolver(finalLabReportSchema),
     defaultValues: {
       studentName: studentStore.studentName,
       studentId: studentStore.studentId,
@@ -103,17 +99,12 @@ export default function ProjectReportPageLayout() {
       teacherUniversity: coverStore.teacherUniversity || DEFAULT_UNIVERSITY,
       courseCode: coverStore.courseCode,
       courseTitle: coverStore.courseTitle,
-      projectTitle: "",
-      groupMembers: [{ name: "" }],
-      projectDurationStart: "",
-      projectDurationEnd: "",
-      supervisor: "",
-      coSupervisor: "",
+      experimentName: "",
+      experimentNumber: "",
+      labPartnerNames: "",
       submissionDate: coverStore.submissionDate || new Date().toISOString().split("T")[0],
     },
   });
-
-  const { fields, append, remove } = useFieldArray({ control: form.control, name: "groupMembers" });
 
   const handleProfileSelect = (profile: StudentProfileLocal) => {
     form.reset({
@@ -146,17 +137,14 @@ export default function ProjectReportPageLayout() {
       const coverData: CoverPageData = {
         ...data,
         batch: studentStore.batch,
-        type: "project-report",
-        projectTitle: data.projectTitle,
-        groupMembers: data.groupMembers.map((m) => m.name).filter(Boolean),
-        projectDurationStart: data.projectDurationStart,
-        projectDurationEnd: data.projectDurationEnd,
-        supervisor: data.supervisor,
-        coSupervisor: data.coSupervisor,
+        type: "final-lab-report",
+        experimentName: data.experimentName,
+        experimentNumber: data.experimentNumber,
+        labPartnerNames: data.labPartnerNames,
       };
       const templateId = useCoverPageStore.getState().selectedTemplate;
       const coverBytes = await generateCoverPdf(coverData, templateId);
-      
+      setCoverOnlyBytes(coverBytes);
       if (files.length > 0) {
         const resultBytes = await mergeCoverWithPdfs(coverBytes, files);
         setCoverPdfBytes(resultBytes);
@@ -167,8 +155,8 @@ export default function ProjectReportPageLayout() {
       saveStudentProfile({ studentName: data.studentName, studentId: data.studentId, department: data.department, section: data.section, semester: data.semester, batch: studentStore.batch, currentCourses: [{ courseTitle: data.courseTitle, courseCode: data.courseCode }] });
       useStudentStore.setState({ studentName: data.studentName, studentId: data.studentId, department: data.department, section: data.section, semester: data.semester, university: data.studentUniversity });
       useCoverPageStore.setState({ teacherName: data.teacherName, teacherDesignation: data.teacherDesignation, teacherDepartment: data.teacherDepartment, teacherUniversity: data.teacherUniversity, courseTitle: data.courseTitle, courseCode: data.courseCode, submissionDate: data.submissionDate });
-      trackEvent("cover_page_generated", { type: "project-report", department: data.department });
-      await logCoverPageGeneration({ type: "project-report", department: data.department, teacherName: data.teacherName, courseTitle: data.courseTitle, courseCode: data.courseCode, semester: data.semester });
+      trackEvent("cover_page_generated", { type: "final-lab-report", department: data.department });
+      await logCoverPageGeneration({ type: "final-lab-report", department: data.department, teacherName: data.teacherName, courseTitle: data.courseTitle, courseCode: data.courseCode, semester: data.semester });
     } finally {
       setIsGenerating(false);
     }
@@ -272,28 +260,13 @@ export default function ProjectReportPageLayout() {
             <div className="flex size-9 items-center justify-center rounded-lg" style={{ backgroundColor: '#4f39f6' }}>
               <FolderKanban className="size-5 text-white" />
             </div>
-            <h3 className="font-semibold text-gray-900">Project Details</h3>
+            <h3 className="font-semibold text-gray-900">Experiment Details</h3>
           </div>
           <div className="space-y-4">
-            <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Project Title</Label><Input {...form.register("projectTitle")} placeholder="e.g. E-Commerce Platform" className="mt-1.5 h-12 px-4 text-base" /></div>
+            <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Experiment Name</Label><Input {...form.register("experimentName")} placeholder="e.g. Ohm's Law" className="mt-1.5 h-12 px-4 text-base" /></div>
+            <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Experiment Number</Label><Input {...form.register("experimentNumber")} placeholder="e.g. 01" className="mt-1.5 h-12 px-4 text-base" /></div>
             <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Course Code</Label><Input {...form.register("courseCode")} placeholder="e.g. CSE101" className="mt-1.5 h-12 px-4 text-base font-mono" /></div>
             <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Course Name</Label><Input {...form.register("courseTitle")} placeholder="e.g. Software Engineering" className="mt-1.5 h-12 px-4 text-base" /></div>
-            <div>
-              <Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Group Members</Label>
-              {fields.map((field, idx) => (
-                <div key={field.id} className="mt-1.5 flex gap-2">
-                  <Input {...form.register(`groupMembers.${idx}.name`)} placeholder="Member name" className="h-12 flex-1 px-4 text-base" />
-                  <Button type="button" variant="outline" size="icon" onClick={() => remove(idx)} disabled={fields.length === 1} className="shrink-0"><Trash2 className="size-4" /></Button>
-                </div>
-              ))}
-              <Button type="button" variant="outline" size="sm" className="mt-2 gap-1" onClick={() => append({ name: "" })}><Plus className="size-4" />Add member</Button>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Start Date</Label><Input {...form.register("projectDurationStart")} type="date" className="mt-1.5 h-12 px-4 text-base" /></div>
-              <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">End Date</Label><Input {...form.register("projectDurationEnd")} type="date" className="mt-1.5 h-12 px-4 text-base" /></div>
-            </div>
-            <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Supervisor</Label><Input {...form.register("supervisor")} placeholder="e.g. Dr. John Smith" className="mt-1.5 h-12 px-4 text-base" /></div>
-            <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Co-Supervisor (optional)</Label><Input {...form.register("coSupervisor")} placeholder="e.g. Dr. Jane Doe" className="mt-1.5 h-12 px-4 text-base" /></div>
             <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Submission Date</Label><Input {...form.register("submissionDate")} type="date" className="mt-1.5 h-12 px-4 text-base" /></div>
           </div>
         </div>
@@ -301,13 +274,13 @@ export default function ProjectReportPageLayout() {
 
       <div className="flex min-w-0 flex-1 flex-col gap-6 lg:w-1/2">
         <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-          <TemplateSelector type="project-report" />
+          <TemplateSelector type="final-lab-report" />
           <h3 className="mb-3 font-semibold text-gray-900">Preview</h3>
           <div className="min-h-[360px] overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
             {previewUrl ? <iframe src={`${previewUrl}#toolbar=0&navpanes=0&view=Fit`} title="PDF preview" className="h-[480px] w-full border-0" /> : (
               <div className="flex h-[360px] flex-col items-center justify-center text-gray-500">
                 <FolderKanban className="size-16 text-gray-300" />
-                <p className="mt-2 text-sm">{files.length > 0 ? "Preview will show after Generate & Merge" : "Upload your project report PDF to see preview"}</p>
+                <p className="mt-2 text-sm">{files.length > 0 ? "Preview will show after Generate Cover Page" : "Generate cover page or upload PDF to see preview"}</p>
               </div>
             )}
           </div>
@@ -319,7 +292,7 @@ export default function ProjectReportPageLayout() {
               <div className="flex size-9 items-center justify-center rounded-lg" style={{ backgroundColor: 'rgba(79, 57, 246, 0.1)' }}>
                 <Paperclip className="size-5" style={{ color: '#4f39f6' }} />
               </div>
-              <h3 className="font-semibold text-gray-900">Files to Merge</h3>
+              <h3 className="font-semibold text-gray-900">Optional: Add document</h3>
             </div>
             <Button type="button" size="sm" onClick={() => inputRef.current?.click()} className="gap-1.5 text-white hover:text-white" style={{ backgroundColor: '#4f39f6' }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#4228e0'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#4f39f6'}><Upload className="size-4" />Upload PDF</Button>
           </div>
@@ -333,18 +306,24 @@ export default function ProjectReportPageLayout() {
             ) : (
               <>
                 <FolderKanban className="size-12 text-gray-400" />
-                <p className="mt-3 text-base font-medium text-gray-600">Upload project report PDF(s)</p>
+                <p className="mt-3 text-base font-medium text-gray-600">Upload final lab report PDF(s)</p>
                 <p className="mt-1 text-sm text-gray-500">Drop files here or click to browse • Multiple files supported</p>
               </>
             )}
           </div>
           {coverPdfBytes && (
-            <Button type="button" onClick={() => { if (!coverPdfBytes) return; const blob = new Blob([coverPdfBytes as BlobPart], { type: "application/pdf" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "project-report-with-cover.pdf"; a.click(); URL.revokeObjectURL(a.href); }} className="mt-4 w-full gap-2 text-white hover:text-white" style={{ backgroundColor: '#4f39f6' }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#4228e0'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#4f39f6'}><Download className="size-4" />Download Merged PDF</Button>
+            <div className="mt-4 space-y-3">
+              <p className="text-xs font-medium uppercase tracking-wide text-gray-500">Download</p>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Button type="button" onClick={() => { const bytes = coverOnlyBytes ?? coverPdfBytes; if (!bytes) return; const blob = new Blob([bytes as BlobPart], { type: "application/pdf" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "final-lab-report-cover.pdf"; a.click(); URL.revokeObjectURL(a.href); }} variant="outline" className="flex-1 gap-2 border-indigo-300 text-indigo-700 hover:bg-indigo-50"><Download className="size-4" />Cover Only</Button>
+                <Button type="button" onClick={() => { if (!coverPdfBytes || files.length === 0) return; const blob = new Blob([coverPdfBytes as BlobPart], { type: "application/pdf" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "final-lab-report-with-cover.pdf"; a.click(); URL.revokeObjectURL(a.href); }} disabled={files.length === 0} className="flex-1 gap-2 text-white hover:text-white" style={{ backgroundColor: '#4f39f6' }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#4228e0'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#4f39f6'} title={files.length === 0 ? "Upload PDF(s) above to merge with cover" : undefined}><Download className="size-4" />Cover + Document</Button>
+              </div>
+            </div>
           )}
         </div>
 
         <div className="flex justify-end">
-          <Button type="submit" disabled={isGenerating} className="w-full gap-2 px-8 py-6 text-base font-semibold text-white hover:text-white sm:w-auto" style={{ backgroundColor: isGenerating ? '#9ca3af' : '#4f39f6' }} onMouseEnter={(e) => !isGenerating && (e.currentTarget.style.backgroundColor = '#4228e0')} onMouseLeave={(e) => !isGenerating && (e.currentTarget.style.backgroundColor = '#4f39f6')}>{isGenerating ? "Generating..." : "Generate & Merge"}</Button>
+          <Button type="submit" disabled={isGenerating} className="w-full gap-2 px-8 py-6 text-base font-semibold text-white hover:text-white sm:w-auto" style={{ backgroundColor: isGenerating ? '#9ca3af' : '#4f39f6' }} onMouseEnter={(e) => !isGenerating && (e.currentTarget.style.backgroundColor = '#4228e0')} onMouseLeave={(e) => !isGenerating && (e.currentTarget.style.backgroundColor = '#4f39f6')}>{isGenerating ? "Generating..." : "Generate Cover Page"}</Button>
         </div>
       </div>
     </form>

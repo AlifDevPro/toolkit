@@ -7,7 +7,7 @@ import FeaturesSection from "@/components/home/FeaturesSection";
 export const metadata: Metadata = {
   title: "CoverPage — Generate Academic Cover Pages",
   description:
-    "Generate professional cover pages for assignments, lab reports, and project reports.",
+    "Generate professional cover pages for assignments, lab reports, and final lab reports.",
 };
 
 export default function HomePage() {

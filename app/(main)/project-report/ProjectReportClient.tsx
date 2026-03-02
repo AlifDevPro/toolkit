@@ -10,7 +10,7 @@ import { useLocalProfiles, type StudentProfileLocal } from "@/hooks/useLocalProf
 import ProjectReportForm from "@/components/coverpage/ProjectReportForm";
 import SavedProfilesPopup from "@/components/coverpage/SavedProfilesPopup";
 
-const ROUTE = "/project-report";
+const ROUTE = "/final-lab-report";
 
 export default function ProjectReportClient() {
   const [isGenerating, setIsGenerating] = useState(false);
@@ -27,12 +27,9 @@ export default function ProjectReportClient() {
       courseTitle: string;
       courseCode: string;
       submissionDate: string;
-      projectTitle: string;
-      groupMembers: { name: string }[];
-      projectDurationStart: string;
-      projectDurationEnd: string;
-      supervisor: string;
-      coSupervisor?: string;
+      experimentName: string;
+      experimentNumber: string;
+      labPartnerNames?: string;
     }) => {
       setIsGenerating(true);
       try {
@@ -52,20 +49,17 @@ export default function ProjectReportClient() {
           teacherDesignation: coverStore.teacherDesignation,
           teacherDepartment: coverStore.teacherDepartment,
           teacherUniversity: coverStore.teacherUniversity || "Daffodil International University",
-          type: "project-report",
-          projectTitle: data.projectTitle,
-          groupMembers: data.groupMembers.map((m) => m.name).filter(Boolean),
-          projectDurationStart: data.projectDurationStart,
-          projectDurationEnd: data.projectDurationEnd,
-          supervisor: data.supervisor,
-          coSupervisor: data.coSupervisor,
+          type: "final-lab-report",
+          experimentName: data.experimentName,
+          experimentNumber: data.experimentNumber,
+          labPartnerNames: data.labPartnerNames,
         };
         const templateId = useCoverPageStore.getState().selectedTemplate;
         const bytes = await generateCoverPdf(coverData, templateId);
         usePdfStore.getState().setCoverPdfBytes(ROUTE, bytes);
         usePdfStore.getState().setPages(ROUTE, [{ id: "cover-0", fileIndex: -1, pageIndex: 0 }]);
         await logCoverPageGeneration({
-          type: "project-report",
+          type: "final-lab-report",
           department: data.department,
           teacherName: coverStore.teacherName,
           courseTitle: data.courseTitle,

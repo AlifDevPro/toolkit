@@ -48,7 +48,6 @@ const labReportSchema = z.object({
   teacherUniversity: z.string().min(1, "Required"),
   experimentName: z.string().min(1, "Required"),
   experimentNumber: z.string().min(1, "Required"),
-  experimentDate: z.string().min(1, "Required"),
   courseCode: z.string().min(1, "Required"),
   courseTitle: z.string().min(1, "Required"),
   labPartnerNames: z.string().optional(),
@@ -65,8 +64,9 @@ export default function LabReportPageLayout() {
   const studentStore = useStudentStore.getState();
   const coverStore = useCoverPageStore.getState();
   const { saveProfile, getProfiles } = useLocalProfiles();
-  const { coverPdfBytes, files } = usePdfStore(selectWorkspace(ROUTE));
+  const { coverPdfBytes, coverOnlyBytes, files } = usePdfStore(selectWorkspace(ROUTE));
   const setCoverPdfBytes = (b: Uint8Array | null) => usePdfStore.getState().setCoverPdfBytes(ROUTE, b);
+  const setCoverOnlyBytes = (b: Uint8Array | null) => usePdfStore.getState().setCoverOnlyBytes(ROUTE, b);
   const setFiles = (f: File[]) => usePdfStore.getState().setFiles(ROUTE, f);
 
   useEffect(() => {
@@ -141,12 +141,11 @@ export default function LabReportPageLayout() {
         type: "lab-report",
         experimentName: data.experimentName,
         experimentNumber: data.experimentNumber,
-        experimentDate: data.experimentDate,
         labPartnerNames: data.labPartnerNames,
       };
       const templateId = useCoverPageStore.getState().selectedTemplate;
       const coverBytes = await generateCoverPdf(coverData, templateId);
-      
+      setCoverOnlyBytes(coverBytes);
       if (files.length > 0) {
         const resultBytes = await mergeCoverWithPdfs(coverBytes, files);
         setCoverPdfBytes(resultBytes);
@@ -267,10 +266,8 @@ export default function LabReportPageLayout() {
           <div className="space-y-4">
             <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Experiment Name</Label><Input {...form.register("experimentName")} placeholder="e.g. Ohm's Law" className="mt-1.5 h-12 px-4 text-base" /></div>
             <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Experiment Number</Label><Input {...form.register("experimentNumber")} placeholder="e.g. 01" className="mt-1.5 h-12 px-4 text-base" /></div>
-            <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Experiment Date</Label><Input {...form.register("experimentDate")} type="date" className="mt-1.5 h-12 px-4 text-base" /></div>
             <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Course Code</Label><Input {...form.register("courseCode")} placeholder="e.g. CSE101" className="mt-1.5 h-12 px-4 text-base font-mono" /></div>
             <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Course Name</Label><Input {...form.register("courseTitle")} placeholder="e.g. Physics Lab" className="mt-1.5 h-12 px-4 text-base" /></div>
-            <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Lab Partner Names (optional)</Label><Input {...form.register("labPartnerNames")} placeholder="e.g. John, Jane" className="mt-1.5 h-12 px-4 text-base" /></div>
             <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Submission Date</Label><Input {...form.register("submissionDate")} type="date" className="mt-1.5 h-12 px-4 text-base" /></div>
           </div>
         </div>
@@ -284,7 +281,7 @@ export default function LabReportPageLayout() {
             {previewUrl ? <iframe src={`${previewUrl}#toolbar=0&navpanes=0&view=Fit`} title="PDF preview" className="h-[480px] w-full border-0" /> : (
               <div className="flex h-[360px] flex-col items-center justify-center text-gray-500">
                 <FlaskConical className="size-16 text-gray-300" />
-                <p className="mt-2 text-sm">{files.length > 0 ? "Preview will show after Generate & Merge" : "Upload your lab report PDF to see preview"}</p>
+                <p className="mt-2 text-sm">{files.length > 0 ? "Preview will show after Generate Cover Page" : "Generate cover page or upload PDF to see preview"}</p>
               </div>
             )}
           </div>
@@ -296,7 +293,7 @@ export default function LabReportPageLayout() {
               <div className="flex size-9 items-center justify-center rounded-lg" style={{ backgroundColor: 'rgba(79, 57, 246, 0.1)' }}>
                 <Paperclip className="size-5" style={{ color: '#4f39f6' }} />
               </div>
-              <h3 className="font-semibold text-gray-900">Files to Merge</h3>
+              <h3 className="font-semibold text-gray-900">Optional: Add document</h3>
             </div>
             <Button type="button" size="sm" onClick={() => inputRef.current?.click()} className="gap-1.5 text-white hover:text-white" style={{ backgroundColor: '#4f39f6' }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#4228e0'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#4f39f6'}><Upload className="size-4" />Upload PDF</Button>
           </div>
@@ -316,12 +313,18 @@ export default function LabReportPageLayout() {
             )}
           </div>
           {coverPdfBytes && (
-            <Button type="button" onClick={() => { if (!coverPdfBytes) return; const blob = new Blob([coverPdfBytes as BlobPart], { type: "application/pdf" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "lab-report-with-cover.pdf"; a.click(); URL.revokeObjectURL(a.href); }} className="mt-4 w-full gap-2 bg-indigo-600 hover:bg-indigo-700"><Download className="size-4" />Download Merged PDF</Button>
+            <div className="mt-4 space-y-3">
+              <p className="text-xs font-medium uppercase tracking-wide text-gray-500">Download</p>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Button type="button" onClick={() => { const bytes = coverOnlyBytes ?? coverPdfBytes; if (!bytes) return; const blob = new Blob([bytes as BlobPart], { type: "application/pdf" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "lab-report-cover.pdf"; a.click(); URL.revokeObjectURL(a.href); }} variant="outline" className="flex-1 gap-2 border-indigo-300 text-indigo-700 hover:bg-indigo-50"><Download className="size-4" />Cover Only</Button>
+                <Button type="button" onClick={() => { if (!coverPdfBytes || files.length === 0) return; const blob = new Blob([coverPdfBytes as BlobPart], { type: "application/pdf" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "lab-report-with-cover.pdf"; a.click(); URL.revokeObjectURL(a.href); }} disabled={files.length === 0} className="flex-1 gap-2 bg-indigo-600 hover:bg-indigo-700" title={files.length === 0 ? "Upload PDF(s) above to merge with cover" : undefined}><Download className="size-4" />Cover + Document</Button>
+              </div>
+            </div>
           )}
         </div>
 
         <div className="flex justify-end">
-          <Button type="submit" disabled={isGenerating} className="w-full gap-2 px-8 py-6 text-base font-semibold text-white hover:text-white sm:w-auto" style={{ backgroundColor: isGenerating ? '#9ca3af' : '#4f39f6' }} onMouseEnter={(e) => !isGenerating && (e.currentTarget.style.backgroundColor = '#4228e0')} onMouseLeave={(e) => !isGenerating && (e.currentTarget.style.backgroundColor = '#4f39f6')}>{isGenerating ? "Generating..." : "Generate & Merge"}</Button>
+          <Button type="submit" disabled={isGenerating} className="w-full gap-2 px-8 py-6 text-base font-semibold text-white hover:text-white sm:w-auto" style={{ backgroundColor: isGenerating ? '#9ca3af' : '#4f39f6' }} onMouseEnter={(e) => !isGenerating && (e.currentTarget.style.backgroundColor = '#4228e0')} onMouseLeave={(e) => !isGenerating && (e.currentTarget.style.backgroundColor = '#4f39f6')}>{isGenerating ? "Generating..." : "Generate Cover Page"}</Button>
         </div>
       </div>
     </form>

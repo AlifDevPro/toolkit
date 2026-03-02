@@ -5,12 +5,19 @@ import { useCoverPageStore, type CoverTemplateId } from "@/store/coverpageStore"
 import { TEMPLATES, generateTemplateThumbnail } from "@/lib/generateCoverPdf";
 
 interface TemplateSelectorProps {
-  type: "assignment" | "lab-report" | "project-report";
+  type: "assignment" | "lab-report" | "final-lab-report";
 }
+
+const AVAILABLE_IDS = new Set(TEMPLATES.map((t) => t.id));
 
 export default function TemplateSelector({ type }: TemplateSelectorProps) {
   const selectedTemplate = useCoverPageStore((s) => s.selectedTemplate);
   const setTemplate = useCoverPageStore((s) => s.setTemplate);
+  // When selected template is disabled, fallback to first available (DIU)
+  const effectiveTemplate = AVAILABLE_IDS.has(selectedTemplate) ? selectedTemplate : TEMPLATES[0]?.id ?? "diu";
+  useEffect(() => {
+    if (!AVAILABLE_IDS.has(selectedTemplate)) setTemplate("diu");
+  }, [selectedTemplate, setTemplate]);
   const [thumbnails, setThumbnails] = useState<Record<CoverTemplateId, string | null>>({
     default: null,
     diu: null,
@@ -57,7 +64,7 @@ export default function TemplateSelector({ type }: TemplateSelectorProps) {
             type="button"
             onClick={() => setTemplate(t.id)}
             className={`flex flex-col items-center gap-1 rounded-lg border-2 p-1 transition-all ${
-              selectedTemplate === t.id
+              effectiveTemplate === t.id
                 ? "border-indigo-500 bg-indigo-50"
                 : "border-gray-200 bg-white hover:border-gray-300"
             }`}

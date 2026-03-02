@@ -7,6 +7,16 @@ export type { CoverPageData };
 const BLUE = rgb(0.102, 0.247, 0.502); // #1a3f80
 const GRAY = rgb(0.6, 0.6, 0.6); // #999
 
+/** Format date as dd-mm-yy (e.g. 15-03-26). */
+function formatDateDdMmYy(dateStr: string): string {
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return dateStr;
+  const day = String(d.getDate()).padStart(2, "0");
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const year = String(d.getFullYear()).slice(-2);
+  return `${day}-${month}-${year}`;
+}
+
 type PdfFont = Awaited<ReturnType<PDFDocument["embedFont"]>>;
 
 /** Wrap text to fit maxWidth, returns array of lines. */
@@ -163,7 +173,7 @@ function drawDiuTemplate(
       ? "Assignment Submission"
       : data.type === "lab-report"
         ? "Lab Report"
-        : "Project Report";
+        : "Final Lab Report";
   const titleWidth = fontBold.widthOfTextAtSize(typeTitle, 20);
   const titleTopMargin = 14; // margin above Assignment Submission header
   page.drawText(typeTitle, {
@@ -184,7 +194,8 @@ function drawDiuTemplate(
   });
   y -= sectionGap;
 
-  // Course Info
+  // Course Info — final lab report: no topic/experiment line
+  const showTopic = data.type !== "final-lab-report";
   const topicLabel = data.type === "assignment" ? "Topic Name" : data.type === "lab-report" ? "Experiment" : "Project";
   const topicVal =
     data.type === "assignment"
@@ -204,8 +215,10 @@ function drawDiuTemplate(
   page.drawText(`Course Name:`, { x: margin, y, size: 14, font: fontBold });
   y -= Math.max(lineH, drawWrappedText(page, data.courseTitle, margin + labelW, y, font, 14, contentMaxW, lineH14));
 
-  page.drawText(`${topicLabel}:`, { x: margin, y, size: 14, font: fontBold });
-  y -= Math.max(lineH, drawWrappedText(page, topicVal, margin + labelW, y, font, 14, contentMaxW, lineH14));
+  if (showTopic) {
+    page.drawText(`${topicLabel}:`, { x: margin, y, size: 14, font: fontBold });
+    y -= Math.max(lineH, drawWrappedText(page, topicVal, margin + labelW, y, font, 14, contentMaxW, lineH14));
+  }
   y -= threeSectionGap;
 
   // Submitted To — padding so border clears text
@@ -297,24 +310,36 @@ function drawDiuTemplate(
   );
   y -= sectionGap * 1.5;
 
-  // Date box
-  const dateText = `Submission Date: ${data.submissionDate}`;
-  const dateW = fontBold.widthOfTextAtSize(dateText, 15) + 60;
-  const dateX = (w - dateW) / 2;
-  page.drawRectangle({
-    x: dateX,
-    y: y - 25,
-    width: dateW,
-    height: 30,
-    borderColor: BLUE,
-    borderWidth: 1.5,
-  });
+  // Bottom row: Submission date (left), Teacher's Signature (right) — aligned
+  const fmtDate = formatDateDdMmYy(data.submissionDate);
+  const dateText = `Submission Date: ${fmtDate}`;
+  const bottomBaseline = y;
+
   page.drawText(dateText, {
-    x: dateX + 20,
-    y: y - 18,
-    size: 15,
+    x: margin,
+    y: bottomBaseline,
+    size: 14,
     font: fontBold,
     color: BLUE,
+  });
+
+  // Teacher's Signature — line above label; both labels share baseline
+  const sigLabel = "Teacher's Signature";
+  const sigLineW = 140;
+  const sigX = w - margin - sigLineW;
+
+  page.drawText(sigLabel, {
+    x: sigX,
+    y: bottomBaseline,
+    size: 12,
+    font: fontBold,
+    color: BLUE,
+  });
+  page.drawLine({
+    start: { x: sigX, y: bottomBaseline + 14 },
+    end: { x: sigX + sigLineW, y: bottomBaseline + 14 },
+    thickness: 1,
+    color: rgb(0.5, 0.5, 0.55),
   });
 }
 
@@ -328,7 +353,7 @@ function drawMinimalTemplate(
   let y = page.getHeight() - 60;
 
   const typeTitle =
-    data.type === "assignment" ? "Assignment" : data.type === "lab-report" ? "Lab Report" : "Project Report";
+    data.type === "assignment" ? "Assignment" : data.type === "lab-report" ? "Lab Report" : "Final Lab Report";
   page.drawText(typeTitle, {
     x: margin,
     y,
@@ -348,6 +373,8 @@ function drawMinimalTemplate(
   page.drawText(`${data.courseCode} • ${data.teacherName}`, { x: margin, y, size: 11, font });
   y -= 30;
 
+  // Final lab report: no topic/experiment. Lab report & assignment: show topic.
+  const showTopic = data.type !== "final-lab-report";
   const topicLabel = data.type === "assignment" ? "Topic" : data.type === "lab-report" ? "Experiment" : "Project";
   const topicVal =
     data.type === "assignment"
@@ -355,7 +382,7 @@ function drawMinimalTemplate(
       : data.type === "lab-report"
         ? data.experimentName
         : data.projectTitle;
-  if (topicVal) {
+  if (showTopic && topicVal) {
     page.drawText(`${topicLabel}: ${topicVal}`, { x: margin, y, size: 11, font });
     y -= 25;
   }
@@ -384,7 +411,7 @@ function drawDefaultTemplate(
   y -= 30;
 
   const typeTitle =
-    data.type === "assignment" ? "Assignment" : data.type === "lab-report" ? "Lab Report" : "Project Report";
+    data.type === "assignment" ? "Assignment" : data.type === "lab-report" ? "Lab Report" : "Final Lab Report";
   page.drawText(`${typeTitle} Cover`, { x: margin, y, size: 14, font: fontBold, color: rgb(0.06, 0.09, 0.16) });
   y -= 25;
 
@@ -435,25 +462,6 @@ function drawDefaultTemplate(
     if (data.experimentName) page.drawText(`Name: ${data.experimentName}`, { x: margin, y, size: 10, font });
     y -= 16;
     if (data.experimentNumber) page.drawText(`Number: ${data.experimentNumber}`, { x: margin, y, size: 10, font });
-    y -= 16;
-    if (data.experimentDate) page.drawText(`Date: ${data.experimentDate}`, { x: margin, y, size: 10, font });
-    y -= 16;
-    if (data.labPartnerNames) page.drawText(`Partners: ${data.labPartnerNames}`, { x: margin, y, size: 10, font });
-    y -= 25;
-  }
-  if (data.type === "project-report") {
-    page.drawText("Project Details", { x: margin, y, size: 12, font: fontBold, color: rgb(0.06, 0.09, 0.16) });
-    y -= 18;
-    if (data.projectTitle) page.drawText(`Title: ${data.projectTitle}`, { x: margin, y, size: 10, font });
-    y -= 16;
-    if (data.groupMembers?.length) page.drawText(`Members: ${data.groupMembers.join(", ")}`, { x: margin, y, size: 10, font });
-    y -= 16;
-    if (data.projectDurationStart && data.projectDurationEnd)
-      page.drawText(`Duration: ${data.projectDurationStart} — ${data.projectDurationEnd}`, { x: margin, y, size: 10, font });
-    y -= 16;
-    if (data.supervisor) page.drawText(`Supervisor: ${data.supervisor}`, { x: margin, y, size: 10, font });
-    y -= 16;
-    if (data.coSupervisor) page.drawText(`Co-Supervisor: ${data.coSupervisor}`, { x: margin, y, size: 10, font });
     y -= 25;
   }
 }
@@ -477,10 +485,11 @@ const SAMPLE_DATA: CoverPageData = {
   assignmentNumber: "1",
 };
 
+// Temporarily disabled: minimal, default — only DIU shown
 export const TEMPLATES: { id: CoverTemplateId; label: string }[] = [
-  { id: "diu", label: "DIU" },
-  { id: "minimal", label: "Minimal" },
-  { id: "default", label: "Classic" },
+  { id: "diu", label: "Default" },
+  // { id: "minimal", label: "Minimal" },
+  // { id: "default", label: "Classic" },
 ];
 
 export async function generateCoverPdf(
@@ -492,14 +501,9 @@ export async function generateCoverPdf(
   const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
   const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
 
-  if (templateId === "diu") {
-    const logo = await getLogoImage(pdfDoc);
-    drawDiuTemplate(page, data, font, fontBold, logo);
-  } else if (templateId === "minimal") {
-    drawMinimalTemplate(page, data, font, fontBold);
-  } else {
-    drawDefaultTemplate(page, data, font, fontBold);
-  }
+  // Temporarily only DIU — minimal/default fallback to DIU
+  const logo = await getLogoImage(pdfDoc);
+  drawDiuTemplate(page, data, font, fontBold, logo);
 
   return pdfDoc.save();
 }
@@ -516,14 +520,10 @@ export async function generateTemplateThumbnail(
   if (type === "lab-report") {
     sample.experimentName = "Ohm's Law";
     sample.experimentNumber = "01";
-    sample.experimentDate = "15/01/2026";
   }
-  if (type === "project-report") {
-    sample.projectTitle = "Final Year Project";
-    sample.groupMembers = ["Member A", "Member B"];
-    sample.projectDurationStart = "01/24";
-    sample.projectDurationEnd = "12/24";
-    sample.supervisor = "Dr. Jane Doe";
+  if (type === "final-lab-report") {
+    sample.experimentName = "Ohm's Law";
+    sample.experimentNumber = "01";
   }
   return generateCoverPdf(sample, templateId);
 }

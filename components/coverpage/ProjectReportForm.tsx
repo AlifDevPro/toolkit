@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useStudentStore } from "@/store/studentStore";
@@ -15,9 +15,8 @@ import { Button } from "@/components/ui/button";
 import TeacherSearch from "./TeacherSearch";
 import CourseSelector from "./CourseSelector";
 import { DEFAULT_UNIVERSITY } from "@/lib/constants";
-import { Plus, Trash2 } from "lucide-react";
 
-const projectReportSchema = z.object({
+const finalLabReportSchema = z.object({
   studentId: z.string().min(1),
   studentName: z.string().min(1),
   department: z.string().min(1),
@@ -27,18 +26,15 @@ const projectReportSchema = z.object({
   courseTitle: z.string().min(1),
   courseCode: z.string().min(1),
   submissionDate: z.string().min(1),
-  projectTitle: z.string().min(1),
-  groupMembers: z.array(z.object({ name: z.string() })).min(1),
-  projectDurationStart: z.string().min(1),
-  projectDurationEnd: z.string().min(1),
-  supervisor: z.string().min(1),
-  coSupervisor: z.string().optional(),
+  experimentName: z.string().min(1),
+  experimentNumber: z.string().min(1),
+  labPartnerNames: z.string().optional(),
 });
 
-type ProjectReportFormData = z.infer<typeof projectReportSchema>;
+type FinalLabReportFormData = z.infer<typeof finalLabReportSchema>;
 
 interface ProjectReportFormProps {
-  onGenerate: (data: ProjectReportFormData) => void;
+  onGenerate: (data: FinalLabReportFormData) => void;
   isGenerating?: boolean;
   selectedProfile?: { studentId: string; studentName: string; department: string; section: string; semester: string; batch: string } | null;
 }
@@ -50,8 +46,8 @@ export default function ProjectReportForm({ onGenerate, isGenerating = false, se
   const studentStore = useStudentStore.getState();
   const coverStore = useCoverPageStore.getState();
 
-  const form = useForm<ProjectReportFormData>({
-    resolver: zodResolver(projectReportSchema),
+  const form = useForm<FinalLabReportFormData>({
+    resolver: zodResolver(finalLabReportSchema),
     defaultValues: {
       studentId: studentStore.studentId,
       studentName: studentStore.studentName,
@@ -62,16 +58,11 @@ export default function ProjectReportForm({ onGenerate, isGenerating = false, se
       courseTitle: coverStore.courseTitle,
       courseCode: coverStore.courseCode,
       submissionDate: coverStore.submissionDate || new Date().toISOString().split("T")[0],
-      projectTitle: "",
-      groupMembers: [{ name: "" }],
-      projectDurationStart: "",
-      projectDurationEnd: "",
-      supervisor: "",
-      coSupervisor: "",
+      experimentName: "",
+      experimentNumber: "",
+      labPartnerNames: "",
     },
   });
-
-  const { fields, append, remove } = useFieldArray({ control: form.control, name: "groupMembers" });
 
   useEffect(() => {
     if (selectedProfile) {
@@ -87,12 +78,12 @@ export default function ProjectReportForm({ onGenerate, isGenerating = false, se
     }
   }, [selectedProfile]);
 
-  const onSubmit = (data: ProjectReportFormData) => {
+  const onSubmit = (data: FinalLabReportFormData) => {
     saveProfile({ studentId: data.studentId, studentName: data.studentName, department: data.department, section: data.section, semester: data.semester, batch: studentStore.batch });
     saveStudentProfile({ studentName: data.studentName, studentId: data.studentId, department: data.department, section: data.section, semester: data.semester, batch: studentStore.batch, currentCourses: [{ courseTitle: data.courseTitle, courseCode: data.courseCode }] });
     useStudentStore.setState({ studentName: data.studentName, studentId: data.studentId, department: data.department, section: data.section, semester: data.semester, university: data.studentUniversity });
     useCoverPageStore.setState({ courseTitle: data.courseTitle, courseCode: data.courseCode, submissionDate: data.submissionDate, teacherUniversity: coverStore.teacherUniversity || DEFAULT_UNIVERSITY });
-    trackEvent("cover_page_generated", { type: "project-report", department: data.department });
+    trackEvent("cover_page_generated", { type: "final-lab-report", department: data.department });
     onGenerate(data);
   };
 
@@ -128,25 +119,10 @@ export default function ProjectReportForm({ onGenerate, isGenerating = false, se
       </div>
 
       <div className={sectionClass}>
-        <h4 className="font-medium">Project Details</h4>
+        <h4 className="font-medium">Experiment Details</h4>
         <div className="space-y-4">
-          <div><Label htmlFor="projectTitle">Project Title</Label><Input id="projectTitle" {...form.register("projectTitle")} className="mt-2 rounded-lg" /></div>
-          <div>
-            <Label>Group Members</Label>
-            {fields.map((field, idx) => (
-              <div key={field.id} className="mt-2 flex gap-2">
-                <Input {...form.register(`groupMembers.${idx}.name`)} placeholder="Member name" className="flex-1 rounded-lg" />
-                <Button type="button" variant="outline" size="icon" onClick={() => remove(idx)} disabled={fields.length === 1}><Trash2 className="size-4" /></Button>
-              </div>
-            ))}
-            <Button type="button" variant="outline" size="sm" className="mt-2 gap-1" onClick={() => append({ name: "" })}><Plus className="size-4" /> Add member</Button>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div><Label htmlFor="projectDurationStart">Start Date</Label><Input id="projectDurationStart" type="date" {...form.register("projectDurationStart")} className="mt-2 rounded-lg" /></div>
-            <div><Label htmlFor="projectDurationEnd">End Date</Label><Input id="projectDurationEnd" type="date" {...form.register("projectDurationEnd")} className="mt-2 rounded-lg" /></div>
-          </div>
-          <div><Label htmlFor="supervisor">Supervisor</Label><Input id="supervisor" {...form.register("supervisor")} className="mt-2 rounded-lg" /></div>
-          <div><Label htmlFor="coSupervisor">Co-Supervisor (optional)</Label><Input id="coSupervisor" {...form.register("coSupervisor")} className="mt-2 rounded-lg" /></div>
+          <div><Label htmlFor="experimentName">Experiment Name</Label><Input id="experimentName" {...form.register("experimentName")} placeholder="e.g. Ohm's Law" className="mt-2 rounded-lg" /></div>
+          <div><Label htmlFor="experimentNumber">Experiment Number</Label><Input id="experimentNumber" {...form.register("experimentNumber")} placeholder="e.g. 01" className="mt-2 rounded-lg" /></div>
           <div><Label htmlFor="submissionDate">Submission Date</Label><Input id="submissionDate" type="date" {...form.register("submissionDate")} className="mt-2 rounded-lg" /></div>
         </div>
       </div>

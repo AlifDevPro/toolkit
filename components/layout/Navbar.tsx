@@ -37,10 +37,10 @@ export default function Navbar({
             Lab Report
           </Link>
           <Link
-            href="/project-report"
+            href="/final-lab-report"
             className="text-sm text-muted-foreground hover:text-foreground"
           >
-            Project Report
+            Final Lab Report
           </Link>
           <Link
             href="/pdf-tools"

@@ -1,4 +1,4 @@
-export type CoverPageType = "assignment" | "lab-report" | "project-report";
+export type CoverPageType = "assignment" | "lab-report" | "final-lab-report";
 
 export interface CoverPageData {
   type: CoverPageType;

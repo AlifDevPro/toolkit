@@ -28,8 +28,8 @@ const services = [
     ),
   },
   {
-    href: "/project-report",
-    title: "Project Report Cover Page",
+    href: "/final-lab-report",
+    title: "Final Lab Report Cover Page",
     description: "Project reports with group members and supervisor info.",
     icon: (
       <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-10 shrink-0" aria-hidden>

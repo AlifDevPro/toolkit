@@ -29,7 +29,6 @@ export default function LabReportClient() {
       submissionDate: string;
       experimentName: string;
       experimentNumber: string;
-      experimentDate: string;
       labPartnerNames?: string;
     }) => {
       setIsGenerating(true);
@@ -46,7 +45,6 @@ export default function LabReportClient() {
           type: "lab-report",
           experimentName: data.experimentName,
           experimentNumber: data.experimentNumber,
-          experimentDate: data.experimentDate,
           labPartnerNames: data.labPartnerNames,
         };
         const templateId = useCoverPageStore.getState().selectedTemplate;

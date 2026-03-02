@@ -28,7 +28,7 @@ export default function AboutPage() {
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-slate-600">
           CoverPage is a free academic platform built for university students. It helps you generate
-          professional cover pages for assignments, lab reports, and project reports—with smart
+          professional cover pages for assignments, lab reports, and final lab reports—with smart
           profiles, instant teacher search, and built-in PDF merging. No more re-typing, no paid
           tools, just one place for your academic documents.
         </p>

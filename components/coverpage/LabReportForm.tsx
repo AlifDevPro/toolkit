@@ -27,7 +27,6 @@ const labReportSchema = z.object({
   courseTitle: z.string().min(1, "Course title is required"),
   experimentName: z.string().min(1, "Experiment name is required"),
   experimentNumber: z.string().min(1, "Experiment number is required"),
-  experimentDate: z.string().min(1, "Experiment date is required"),
   submissionDate: z.string().min(1, "Date is required"),
   labPartnerNames: z.string().optional(),
 });
@@ -61,7 +60,6 @@ export default function LabReportForm({ onGenerate, isGenerating = false, select
       submissionDate: coverStore.submissionDate || new Date().toISOString().split("T")[0],
       experimentName: "",
       experimentNumber: "",
-      experimentDate: "",
       labPartnerNames: "",
     },
   });
@@ -140,8 +138,6 @@ export default function LabReportForm({ onGenerate, isGenerating = false, select
         <div className="space-y-4">
           <div><Label htmlFor="experimentName">Experiment Name</Label><Input id="experimentName" {...form.register("experimentName")} className="mt-2 rounded-lg" /></div>
           <div><Label htmlFor="experimentNumber">Experiment Number</Label><Input id="experimentNumber" {...form.register("experimentNumber")} className="mt-2 rounded-lg" /></div>
-          <div><Label htmlFor="experimentDate">Experiment Date</Label><Input id="experimentDate" type="date" {...form.register("experimentDate")} className="mt-2 rounded-lg" /></div>
-          <div><Label htmlFor="labPartnerNames">Lab Partner Names (optional)</Label><Input id="labPartnerNames" {...form.register("labPartnerNames")} className="mt-2 rounded-lg" placeholder="e.g. John, Jane" /></div>
           <div><Label htmlFor="submissionDate">Submission Date</Label><Input id="submissionDate" type="date" {...form.register("submissionDate")} className="mt-2 rounded-lg" /></div>
         </div>
       </div>

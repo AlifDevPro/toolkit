@@ -24,8 +24,8 @@ export default function Footer() {
             <Link href="/lab-report" className="text-sm text-muted-foreground hover:text-foreground">
               Lab Report
             </Link>
-            <Link href="/project-report" className="text-sm text-muted-foreground hover:text-foreground">
-              Project Report
+            <Link href="/final-lab-report" className="text-sm text-muted-foreground hover:text-foreground">
+              Final Lab Report
             </Link>
             <Link href="/pdf-tools" className="text-sm text-muted-foreground hover:text-foreground">
               PDF Tools

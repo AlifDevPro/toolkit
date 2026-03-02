@@ -10,7 +10,7 @@ import PdfPageList from "@/components/pdf/PdfPageList";
 import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
 
-type CoverRoute = "/assignment" | "/lab-report" | "/project-report";
+type CoverRoute = "/assignment" | "/lab-report" | "/final-lab-report";
 
 export default function AssignmentWorkspace({
   route,

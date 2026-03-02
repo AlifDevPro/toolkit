@@ -13,7 +13,7 @@ export interface CoverPageData {
   teacherDepartment: string;
   teacherUniversity: string;
   submissionDate: string;
-  type: "assignment" | "lab-report" | "project-report";
+  type: "assignment" | "lab-report" | "final-lab-report";
   assignmentTitle?: string;
   assignmentNumber?: string;
   experimentName?: string;

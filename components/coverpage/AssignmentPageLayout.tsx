@@ -63,8 +63,9 @@ export default function AssignmentPageLayout() {
   const studentStore = useStudentStore.getState();
   const coverStore = useCoverPageStore.getState();
   const { saveProfile, getProfiles } = useLocalProfiles();
-  const { coverPdfBytes, files } = usePdfStore(selectWorkspace(ROUTE));
+  const { coverPdfBytes, coverOnlyBytes, files } = usePdfStore(selectWorkspace(ROUTE));
   const setCoverPdfBytes = (b: Uint8Array | null) => usePdfStore.getState().setCoverPdfBytes(ROUTE, b);
+  const setCoverOnlyBytes = (b: Uint8Array | null) => usePdfStore.getState().setCoverOnlyBytes(ROUTE, b);
   const setFiles = (f: File[]) => usePdfStore.getState().setFiles(ROUTE, f);
 
   useEffect(() => {
@@ -142,7 +143,7 @@ export default function AssignmentPageLayout() {
       };
       const templateId = useCoverPageStore.getState().selectedTemplate;
       const coverBytes = await generateCoverPdf(coverData, templateId);
-      
+      setCoverOnlyBytes(coverBytes);
       if (files.length > 0) {
         const resultBytes = await mergeCoverWithPdfs(coverBytes, files);
         setCoverPdfBytes(resultBytes);
@@ -208,8 +209,19 @@ export default function AssignmentPageLayout() {
     }
   };
 
-  const handleDownload = () => {
-    if (!coverPdfBytes) return;
+  const handleDownloadCoverOnly = () => {
+    const bytes = coverOnlyBytes ?? coverPdfBytes;
+    if (!bytes) return;
+    const blob = new Blob([bytes as BlobPart], { type: "application/pdf" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "assignment-cover.pdf";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  const handleDownloadMerged = () => {
+    if (!coverPdfBytes || files.length === 0) return;
     const blob = new Blob([coverPdfBytes as BlobPart], { type: "application/pdf" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -424,7 +436,7 @@ export default function AssignmentPageLayout() {
               <div className="flex h-[360px] flex-col items-center justify-center text-gray-500">
                 <FileText className="size-16 text-gray-300" />
                 <p className="mt-2 text-sm">
-                  {files.length > 0 ? "Preview will show after Generate & Merge" : "Upload your assignment PDF to see preview"}
+                  {files.length > 0 ? "Preview will show after Generate Cover Page" : "Generate cover page or upload PDF to see preview"}
                 </p>
               </div>
             )}
@@ -438,7 +450,7 @@ export default function AssignmentPageLayout() {
               <div className="flex size-9 items-center justify-center rounded-lg" style={{ backgroundColor: 'rgba(79, 57, 246, 0.1)' }}>
                 <Paperclip className="size-5" style={{ color: '#4f39f6' }} />
               </div>
-              <h3 className="font-semibold text-gray-900">Files to Merge</h3>
+              <h3 className="font-semibold text-gray-900">Optional: Add document</h3>
             </div>
             <Button
               type="button"
@@ -493,18 +505,34 @@ export default function AssignmentPageLayout() {
             )}
           </div>
           {coverPdfBytes && (
-            <Button
-              type="button"
-              onClick={handleDownload}
-              className="mt-4 w-full gap-2 bg-indigo-600 hover:bg-indigo-700"
-            >
-              <Download className="size-4" />
-              Download Merged PDF
-            </Button>
+            <div className="mt-4 space-y-3">
+              <p className="text-xs font-medium uppercase tracking-wide text-gray-500">Download</p>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Button
+                  type="button"
+                  onClick={handleDownloadCoverOnly}
+                  variant="outline"
+                  className="flex-1 gap-2 border-indigo-300 text-indigo-700 hover:bg-indigo-50"
+                >
+                  <Download className="size-4" />
+                  Cover Only
+                </Button>
+                <Button
+                  type="button"
+                  onClick={handleDownloadMerged}
+                  disabled={files.length === 0}
+                  className="flex-1 gap-2 bg-indigo-600 hover:bg-indigo-700"
+                  title={files.length === 0 ? "Upload PDF(s) above to merge with cover" : undefined}
+                >
+                  <Download className="size-4" />
+                  Cover + Document
+                </Button>
+              </div>
+            </div>
           )}
         </div>
 
-        {/* Generate & Merge Button */}
+        {/* Generate Button */}
         <div className="flex justify-end">
           <Button
             type="submit"
@@ -514,7 +542,7 @@ export default function AssignmentPageLayout() {
             onMouseEnter={(e) => !isGenerating && (e.currentTarget.style.backgroundColor = '#4228e0')}
             onMouseLeave={(e) => !isGenerating && (e.currentTarget.style.backgroundColor = '#4f39f6')}
           >
-            {isGenerating ? "Generating..." : "Generate & Merge"}
+            {isGenerating ? "Generating..." : "Generate Cover Page"}
           </Button>
         </div>
       </div>

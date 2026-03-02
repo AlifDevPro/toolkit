@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: "%s | CoverPage",
   },
   description:
-    "Generate professional cover pages for assignments, lab reports, and project reports. Smart profiles, instant teacher search, free PDF merging.",
+    "Generate professional cover pages for assignments, lab reports, and final lab reports. Smart profiles, instant teacher search, free PDF merging.",
 };
 
 export default function RootLayout({

@@ -5,7 +5,7 @@ import GenerationStats from "@/models/GenerationStats.model";
 import { z } from "zod";
 
 const logSchema = z.object({
-  type: z.enum(["assignment", "lab-report", "project-report"]),
+  type: z.enum(["assignment", "lab-report", "final-lab-report"]),
   department: z.string(),
   teacherName: z.string(),
   courseTitle: z.string(),
