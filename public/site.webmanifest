@@ -1,0 +1,23 @@
+{
+  "name": "DIU Toolkit",
+  "short_name": "DIU Toolkit",
+  "description": "Free tools for Daffodil International University students. Cover pages, PDF merge, assignment editor.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4f39f6",
+  "icons": [
+    {
+      "src": "/diulogo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/diulogo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

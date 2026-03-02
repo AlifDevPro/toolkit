@@ -5,9 +5,9 @@ import DeveloperAvatar from "@/components/about/DeveloperAvatar";
 import { Github, Linkedin, Mail, Globe, Twitter } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "About | CoverPage",
+  title: "About DIU Toolkit",
   description:
-    "About CoverPage and the developer behind it. Academic document platform for university students.",
+    "About DIU Toolkit — free student productivity platform for Daffodil International University. Cover page generator, PDF merger, and more.",
 };
 
 export default function AboutPage() {
@@ -23,14 +23,15 @@ export default function AboutPage() {
         <h1 className="font-heading text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
           About{" "}
           <span className="bg-gradient-to-r from-[#4f39f6] to-indigo-600 bg-clip-text text-transparent">
-            CoverPage
+            DIU Toolkit
           </span>
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-slate-600">
-          CoverPage is a free academic platform built for university students. It helps you generate
-          professional cover pages for assignments, lab reports, and final lab reports—with smart
-          profiles, instant teacher search, and built-in PDF merging. No more re-typing, no paid
-          tools, just one place for your academic documents.
+          DIU Toolkit is a free student productivity platform built specifically for Daffodil
+          International University (DIU) students. It helps you generate professional DIU cover
+          pages for assignments, lab reports, and final lab reports—with smart profiles, instant
+          teacher search, and built-in PDF merging. No more re-typing, no paid tools, just one place
+          for your academic documents.
         </p>
       </section>
 

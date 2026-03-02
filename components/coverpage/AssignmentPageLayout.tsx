@@ -30,6 +30,7 @@ import StudentNameSearch from "./StudentNameSearch";
 import PdfFileList from "@/components/pdf/PdfFileList";
 import SavedProfilesPopup from "./SavedProfilesPopup";
 import TemplateSelector from "./TemplateSelector";
+import CoverPagePreview from "./CoverPagePreview";
 import type { StudentProfileLocal } from "@/hooks/useLocalProfiles";
 import { getStudentProfiles } from "@/actions/student.actions";
 
@@ -232,65 +233,6 @@ export default function AssignmentPageLayout() {
 
   const inputRef = React.useRef<HTMLInputElement>(null);
 
-  const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
-  React.useEffect(() => {
-    let cancelled = false;
-
-    const createPreview = async () => {
-      if (coverPdfBytes) {
-        const blob = new Blob([coverPdfBytes as BlobPart], { type: "application/pdf" });
-        const url = URL.createObjectURL(blob);
-        if (!cancelled) {
-          setPreviewUrl((prev) => {
-            if (prev) URL.revokeObjectURL(prev);
-            return url;
-          });
-        }
-        return url;
-      } else if (files.length > 0) {
-        if (files.length === 1) {
-          const url = URL.createObjectURL(files[0]);
-          if (!cancelled) {
-            setPreviewUrl((prev) => {
-              if (prev) URL.revokeObjectURL(prev);
-              return url;
-            });
-          }
-          return url;
-        } else {
-          const { mergePDFsWithNormalization } = await import("@/lib/pdfUtils");
-          const fileBytes = await Promise.all(
-            files.map(async (f) => new Uint8Array(await f.arrayBuffer()))
-          );
-          const mergedBytes = await mergePDFsWithNormalization(fileBytes);
-          const blob = new Blob([mergedBytes as BlobPart], { type: "application/pdf" });
-          const url = URL.createObjectURL(blob);
-          if (!cancelled) {
-            setPreviewUrl((prev) => {
-              if (prev) URL.revokeObjectURL(prev);
-              return url;
-            });
-          }
-          return url;
-        }
-      } else {
-        if (!cancelled) {
-          setPreviewUrl((prev) => {
-            if (prev) URL.revokeObjectURL(prev);
-            return null;
-          });
-        }
-        return null;
-      }
-    };
-
-    createPreview();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [coverPdfBytes, files]);
-
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10">
       <SavedProfilesPopup onSelect={handleProfileSelect} />
@@ -424,23 +366,13 @@ export default function AssignmentPageLayout() {
         {/* Template selector + PDF Preview */}
         <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
           <TemplateSelector type="assignment" />
-          <h3 className="mb-3 font-semibold text-gray-900">Preview</h3>
-          <div className="min-h-[360px] overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
-            {previewUrl ? (
-              <iframe
-                src={`${previewUrl}#toolbar=0&navpanes=0&view=Fit`}
-                title="PDF preview"
-                className="h-[480px] w-full border-0"
-              />
-            ) : (
-              <div className="flex h-[360px] flex-col items-center justify-center text-gray-500">
-                <FileText className="size-16 text-gray-300" />
-                <p className="mt-2 text-sm">
-                  {files.length > 0 ? "Preview will show after Generate Cover Page" : "Generate cover page or upload PDF to see preview"}
-                </p>
-              </div>
-            )}
-          </div>
+          <h3 className="mb-3 font-semibold text-gray-900">Template Preview</h3>
+          <CoverPagePreview
+            coverPdfBytes={coverPdfBytes}
+            files={files}
+            type="assignment"
+            emptyLabel="Loading template preview…"
+          />
         </div>
 
         {/* Files to Merge */}

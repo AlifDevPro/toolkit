@@ -11,10 +11,10 @@ export default function Footer() {
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           <div>
             <Link href="/" className="font-heading text-lg font-semibold">
-              CoverPage
+              DIU Toolkit
             </Link>
             <p className="mt-2 text-sm text-muted-foreground">
-              Academic document platform for university students.
+              Free tools for Daffodil International University students.
             </p>
           </div>
           <nav className="flex flex-wrap gap-6">
@@ -81,7 +81,7 @@ export default function Footer() {
             </div>
           </div>
           <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} CoverPage. All rights reserved.
+            © {new Date().getFullYear()} DIU Toolkit. All rights reserved.
           </p>
         </div>
       </div>

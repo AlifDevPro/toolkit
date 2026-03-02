@@ -4,8 +4,8 @@ import { ArrowRight } from "lucide-react";
 const services = [
   {
     href: "/assignment",
-    title: "Assignment Cover Page",
-    description: "Professional cover pages for your assignments with auto-filled teacher info.",
+    title: "DIU Cover Page Generator",
+    description: "Create Daffodil International University cover pages for assignments with correct DIU format.",
     icon: (
       <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-10 shrink-0" aria-hidden>
         <rect x="10" y="6" width="24" height="32" rx="2" fill="#fff" stroke="#4f39f6" strokeWidth="2" />
@@ -29,8 +29,8 @@ const services = [
   },
   {
     href: "/final-lab-report",
-    title: "Final Lab Report Cover Page",
-    description: "Project reports with group members and supervisor info.",
+    title: "DIU Final Lab Report Cover",
+    description: "Daffodil International University final lab report and project cover pages.",
     icon: (
       <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-10 shrink-0" aria-hidden>
         <rect x="10" y="8" width="24" height="28" rx="2" fill="#fff" stroke="#4f39f6" strokeWidth="2" />
@@ -44,8 +44,8 @@ const services = [
   },
   {
     href: "/pdf-tools",
-    title: "PDF Edit & Merge",
-    description: "Merge, reorder, and edit PDF pages—completely free.",
+    title: "DIU PDF Merger & Editor",
+    description: "Merge and edit PDFs for DIU assignments—free, no signup required.",
     icon: (
       <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-10 shrink-0" aria-hidden>
         <rect x="8" y="8" width="14" height="20" rx="2" fill="#fff" stroke="#4f39f6" strokeWidth="2" />
@@ -78,13 +78,10 @@ export default function ServiceCards() {
             What we offer
           </div>
           <h2 className="font-heading text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-            Choose Your{" "}
-            <span className="bg-gradient-to-r from-[#4f39f6] to-indigo-600 bg-clip-text text-transparent">
-              Document Type
-            </span>
+            All-in-One Student Platform for DIU
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-slate-600">
-            Professional cover pages for every academic need — quick, smart, and free.
+            Free DIU tools for Daffodil International University students — cover pages, PDF merge, and more.
           </p>
         </div>
 

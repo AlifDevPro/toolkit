@@ -25,14 +25,14 @@ export default function HeroSection() {
         <div className="flex-1 text-center lg:text-left">
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#4f39f6]/20 bg-[#4f39f6]/5 px-4 py-1.5 text-sm font-medium text-[#4f39f6]">
             <Sparkles className="size-4" />
-            <span>Academic documents, made simple</span>
+            <span>Free tools for Daffodil International University</span>
           </div>
 
           <h1 className="font-heading text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl md:text-6xl lg:text-6xl xl:text-7xl">
-            Generate Cover Pages{" "}
+            DIU Toolkit – Free Tools for{" "}
             <span className="relative inline-block">
               <span className="relative z-10 bg-gradient-to-r from-[#4f39f6] to-indigo-600 bg-clip-text text-transparent">
-                in Seconds
+                DIU Students
               </span>
               <svg
                 className="absolute -bottom-1 left-0 w-full"
@@ -51,10 +51,10 @@ export default function HeroSection() {
           </h1>
 
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600 sm:text-xl">
-            Stop retyping. <strong className="text-slate-800">Smart profiles</strong> remember your
-            info. <strong className="text-slate-800">Instant teacher search</strong> fills
-            credentials. <strong className="text-slate-800">Free PDF merge</strong> — all in one
-            place.
+            DIU Toolkit is the all-in-one platform for Daffodil International University students.
+            <strong className="text-slate-800"> DIU cover page</strong> generator,{" "}
+            <strong className="text-slate-800">PDF merger</strong>,{" "}
+            <strong className="text-slate-800">assignment editor</strong> — free tools, no signup.
           </p>
 
           <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row lg:items-start">

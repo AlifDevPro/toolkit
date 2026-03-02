@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Merriweather, DM_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import { siteUrl, defaultKeywords, brandColor } from "@/lib/seo";
 
 const merriweather = Merriweather({
   subsets: ["latin"],
@@ -19,13 +20,53 @@ const jetbrains = JetBrains_Mono({
   variable: "--font-mono",
 });
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
-    default: "CoverPage — Generate Academic Cover Pages",
-    template: "%s | CoverPage",
+    default: "DIU Toolkit – Free Tools for Daffodil International University",
+    template: "%s | DIU Toolkit",
   },
   description:
-    "Generate professional cover pages for assignments, lab reports, and final lab reports. Smart profiles, instant teacher search, free PDF merging.",
+    "DIU Toolkit is a free online platform for Daffodil International University students. Generate cover pages, merge PDFs, edit assignments and more — all in one place.",
+  keywords: defaultKeywords,
+  authors: [{ name: "DIU Toolkit", url: siteUrl }],
+  robots: {
+    index: true,
+    follow: true,
+    "max-snippet": -1,
+    "max-image-preview": "large" as const,
+    "max-video-preview": -1,
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: siteUrl,
+    siteName: "DIU Toolkit",
+    title: "DIU Toolkit – Free Tools for Daffodil International University",
+    description:
+      "DIU Toolkit is a free online platform for Daffodil International University students. Generate cover pages, merge PDFs, edit assignments and more — all in one place.",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "DIU Toolkit – Free tools for Daffodil International University students",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "DIU Toolkit – Free Tools for Daffodil International University",
+    description:
+      "DIU Toolkit is a free online platform for Daffodil International University students. Generate cover pages, merge PDFs, edit assignments and more.",
+    images: ["/opengraph-image"],
+  },
+  manifest: "/site.webmanifest",
 };
 
 export default function RootLayout({
@@ -37,9 +78,10 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${merriweather.variable} ${dmSans.variable} ${jetbrains.variable}`}
-      style={{ fontFamily: 'var(--font-body), sans-serif' }}
+      style={{ fontFamily: "var(--font-body), sans-serif" }}
     >
       <head>
+        <meta name="theme-color" content={brandColor} />
         <link rel="preconnect" href="https://www.googletagmanager.com" />
       </head>
       <body className="min-h-screen font-sans antialiased" suppressHydrationWarning>

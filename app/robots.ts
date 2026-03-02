@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -7,6 +8,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/admin", "/api"],
     },
-    sitemap: `${process.env.NEXT_PUBLIC_SITE_URL || "https://coverpage.example.com"}/sitemap.xml`,
+    sitemap: `${siteUrl}/sitemap.xml`,
   };
 }
