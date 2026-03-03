@@ -341,6 +341,18 @@ function drawDiuTemplate(
     thickness: 1,
     color: rgb(0.5, 0.5, 0.55),
   });
+
+  // Subtle identity mark at bottom center
+  const watermarkText = "Generated with DIU Toolkit";
+  const watermarkSize = 8;
+  const watermarkWidth = font.widthOfTextAtSize(watermarkText, watermarkSize);
+  page.drawText(watermarkText, {
+    x: (w - watermarkWidth) / 2,
+    y: 10,
+    size: watermarkSize,
+    font,
+    color: rgb(0.8, 0.8, 0.82),
+  });
 }
 
 function drawMinimalTemplate(
