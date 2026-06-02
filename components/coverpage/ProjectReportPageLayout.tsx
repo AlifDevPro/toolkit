@@ -15,16 +15,10 @@ import { Button } from "@/components/ui/button";
 import { DEFAULT_UNIVERSITY } from "@/lib/constants";
 import { usePdfStore, selectWorkspace } from "@/store/pdfStore";
 import { generateCoverPdf, type CoverPageData } from "@/lib/generateCoverPdf";
+import { generateLabIndexPdf, type LabIndexRow } from "@/lib/generateLabIndexPdf";
 import { logCoverPageGeneration } from "@/actions/coverpage.actions";
-import { mergeCoverWithPdfs } from "@/lib/pdfUtils";
-import {
-  User,
-  GraduationCap,
-  FolderKanban,
-  Paperclip,
-  Upload,
-  Download,
-} from "lucide-react";
+import { mergeCoverWithPdfs, mergePDFsWithNormalization } from "@/lib/pdfUtils";
+import { User, GraduationCap, FolderKanban, Paperclip, Upload, Download, Plus, Trash2 } from "lucide-react";
 import TeacherSearch from "./TeacherSearch";
 import StudentNameSearch from "./StudentNameSearch";
 import PdfFileList from "@/components/pdf/PdfFileList";
@@ -35,6 +29,14 @@ import type { StudentProfileLocal } from "@/hooks/useLocalProfiles";
 import { getStudentProfiles } from "@/actions/student.actions";
 
 const ROUTE = "/final-lab-report";
+
+type LabIndexFormRow = {
+  title: string;
+  date: string;
+  page: string;
+};
+
+const MAX_INDEX_ROWS = 14;
 
 const finalLabReportSchema = z.object({
   studentName: z.string().min(1, "Required"),
@@ -61,6 +63,10 @@ export default function ProjectReportPageLayout() {
   const [isGenerating, setIsGenerating] = React.useState(false);
   const [selectedProfile, setSelectedProfile] = React.useState<StudentProfileLocal | null>(null);
   const [allProfiles, setAllProfiles] = React.useState<StudentProfileLocal[]>([]);
+  const [includeIndex, setIncludeIndex] = React.useState(false);
+  const [indexRows, setIndexRows] = React.useState<LabIndexFormRow[]>([
+    { title: "", date: "", page: "" },
+  ]);
 
   const studentStore = useStudentStore.getState();
   const coverStore = useCoverPageStore.getState();
@@ -119,6 +125,24 @@ export default function ProjectReportPageLayout() {
     setSelectedProfile(profile);
   };
 
+  const handleIndexRowChange = (idx: number, field: keyof LabIndexFormRow, value: string) => {
+    setIndexRows((rows) => {
+      const next = [...rows];
+      next[idx] = { ...next[idx], [field]: value };
+      return next;
+    });
+  };
+
+  const handleAddIndexRow = () => {
+    setIndexRows((rows) =>
+      rows.length >= MAX_INDEX_ROWS ? rows : [...rows, { title: "", date: "", page: "" }]
+    );
+  };
+
+  const handleRemoveIndexRow = (idx: number) => {
+    setIndexRows((rows) => (rows.length <= 1 ? rows : rows.filter((_, i) => i !== idx)));
+  };
+
   useEffect(() => {
     if (selectedProfile) {
       form.reset({
@@ -145,12 +169,38 @@ export default function ProjectReportPageLayout() {
       };
       const templateId = useCoverPageStore.getState().selectedTemplate;
       const coverBytes = await generateCoverPdf(coverData, templateId);
-      setCoverOnlyBytes(coverBytes);
+
+      let finalCoverOnlyBytes = coverBytes;
+      let indexBytes: Uint8Array | null = null;
+
+      if (includeIndex) {
+        const cleanedRows: LabIndexRow[] = indexRows
+          .map((row, idx) => ({
+            number: idx + 1,
+            title: row.title.trim(),
+            date: row.date.trim(),
+            page: row.page.trim(),
+          }))
+          .filter((r) => r.title.length > 0);
+
+        if (cleanedRows.length > 0) {
+          indexBytes = await generateLabIndexPdf(cleanedRows);
+          finalCoverOnlyBytes = await mergePDFsWithNormalization([coverBytes, indexBytes]);
+        }
+      }
+
+      setCoverOnlyBytes(finalCoverOnlyBytes);
+
       if (files.length > 0) {
-        const resultBytes = await mergeCoverWithPdfs(coverBytes, files);
+        let resultBytes: Uint8Array;
+        if (indexBytes) {
+          resultBytes = await mergeCoverWithPdfs(coverBytes, files, [indexBytes]);
+        } else {
+          resultBytes = await mergeCoverWithPdfs(coverBytes, files);
+        }
         setCoverPdfBytes(resultBytes);
       } else {
-        setCoverPdfBytes(coverBytes);
+        setCoverPdfBytes(finalCoverOnlyBytes);
       }
       saveProfile({ studentId: data.studentId, studentName: data.studentName, department: data.department, section: data.section, semester: data.semester, batch: studentStore.batch });
       saveStudentProfile({ studentName: data.studentName, studentId: data.studentId, department: data.department, section: data.section, semester: data.semester, batch: studentStore.batch, currentCourses: [{ courseTitle: data.courseTitle, courseCode: data.courseCode }] });
@@ -237,6 +287,119 @@ export default function ProjectReportPageLayout() {
             <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Course Name</Label><Input {...form.register("courseTitle")} placeholder="e.g. Software Engineering" className="mt-1.5 h-12 px-4 text-base" /></div>
             <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Submission Date</Label><Input {...form.register("submissionDate")} type="date" className="mt-1.5 h-12 px-4 text-base" /></div>
           </div>
+        </div>
+
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div className="flex size-9 items-center justify-center rounded-lg" style={{ backgroundColor: "rgba(79, 57, 246, 0.1)" }}>
+                <FolderKanban className="size-5" style={{ color: "#4f39f6" }} />
+              </div>
+              <div>
+                <h3 className="font-semibold text-gray-900">Final Lab Index (optional)</h3>
+                <p className="text-xs text-gray-500">
+                  Add an index page listing all experiments. If you leave this off, only the cover page is generated.
+                </p>
+              </div>
+            </div>
+            <label className="inline-flex cursor-pointer items-center gap-2">
+              <span className="text-xs font-medium text-gray-600">Generate index</span>
+              <button
+                type="button"
+                onClick={() => setIncludeIndex((v) => !v)}
+                className={`relative inline-flex h-5 w-9 items-center rounded-full border transition-colors ${
+                  includeIndex ? "border-indigo-500 bg-indigo-500" : "border-gray-300 bg-gray-200"
+                }`}
+                aria-pressed={includeIndex}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+                    includeIndex ? "translate-x-4" : "translate-x-1"
+                  }`}
+                />
+              </button>
+            </label>
+          </div>
+
+          {includeIndex && (
+            <div className="mt-3 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs text-gray-600">
+                  Up to {MAX_INDEX_ROWS} experiments. Short, clear titles work best so they fit nicely.
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                {indexRows.map((row, idx) => (
+                  <div
+                    key={idx}
+                    className="grid grid-cols-[minmax(0,1fr)] gap-2 rounded-lg border border-gray-200 bg-gray-50 p-3 sm:grid-cols-[40px,2fr,auto,auto,32px]"
+                  >
+                    <div className="flex items-center justify-center text-xs font-semibold text-gray-500">
+                      {String(idx + 1).padStart(2, "0")}
+                    </div>
+                    <div>
+                      <Label className="text-[10px] font-medium uppercase tracking-wide text-gray-500">
+                        Experiment title
+                      </Label>
+                      <Input
+                        value={row.title}
+                        onChange={(e) => handleIndexRowChange(idx, "title", e.target.value.slice(0, 90))}
+                        placeholder="e.g. Binary Search Tree Deletion"
+                        className="mt-1 h-8 px-2 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-[10px] font-medium uppercase tracking-wide text-gray-500">
+                        Date
+                      </Label>
+                      <Input
+                        type="date"
+                        value={row.date}
+                        onChange={(e) => handleIndexRowChange(idx, "date", e.target.value)}
+                        className="mt-1 h-8 px-2 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-[10px] font-medium uppercase tracking-wide text-gray-500">
+                        Page
+                      </Label>
+                      <Input
+                        value={row.page}
+                        onChange={(e) => handleIndexRowChange(idx, "page", e.target.value.slice(0, 4))}
+                        placeholder="e.g. 5"
+                        className="mt-1 h-8 px-2 text-xs"
+                      />
+                    </div>
+                    <div className="flex items-center justify-center">
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveIndexRow(idx)}
+                        className="rounded-full p-1 text-gray-400 hover:bg-red-50 hover:text-red-500 disabled:opacity-40"
+                        disabled={indexRows.length <= 1}
+                        aria-label="Remove experiment"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {indexRows.length < MAX_INDEX_ROWS && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleAddIndexRow}
+                  className="mt-1 gap-1.5 border-dashed border-gray-300 text-xs text-gray-700 hover:bg-gray-50"
+                >
+                  <Plus className="size-3.5" />
+                  Add experiment row
+                </Button>
+              )}
+            </div>
+          )}
         </div>
       </div>
 

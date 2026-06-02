@@ -35,7 +35,8 @@ export async function mergePDFsWithNormalization(pdfBytesArray: Uint8Array[]): P
  */
 export async function mergeCoverWithPdfs(
   coverBytes: Uint8Array,
-  pdfFiles: File[]
+  pdfFiles: File[],
+  extraFrontPages?: Uint8Array[]
 ): Promise<Uint8Array> {
   const merged = await PDFDocument.create();
 
@@ -50,6 +51,23 @@ export async function mergeCoverWithPdfs(
   }
   
   merged.addPage(coverPage);
+
+  // Add any extra front pages (e.g. lab index) after the cover
+  if (extraFrontPages && extraFrontPages.length > 0) {
+    for (const bytes of extraFrontPages) {
+      const extraDoc = await PDFDocument.load(bytes);
+      const pageCount = extraDoc.getPageCount();
+      for (let i = 0; i < pageCount; i++) {
+        const [page] = await merged.copyPages(extraDoc, [i]);
+        const { width: w } = page.getSize();
+        if (w !== STANDARD_WIDTH) {
+          const scaleFactor = STANDARD_WIDTH / w;
+          page.scale(scaleFactor, scaleFactor);
+        }
+        merged.addPage(page);
+      }
+    }
+  }
 
   // Add all PDFs with width normalization
   for (const file of pdfFiles) {

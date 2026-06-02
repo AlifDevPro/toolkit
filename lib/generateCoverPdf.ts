@@ -216,6 +216,11 @@ function drawDiuTemplate(
   y -= Math.max(lineH, drawWrappedText(page, data.courseTitle, margin + labelW, y, font, 14, contentMaxW, lineH14));
 
   if (showTopic) {
+    if (data.type === "lab-report" && data.experimentNumber?.trim()) {
+      page.drawText(`Experiment No:`, { x: margin, y, size: 14, font: fontBold });
+      page.drawText(data.experimentNumber.trim(), { x: margin + labelW, y, size: 14, font });
+      y -= lineH;
+    }
     page.drawText(`${topicLabel}:`, { x: margin, y, size: 14, font: fontBold });
     y -= Math.max(lineH, drawWrappedText(page, topicVal, margin + labelW, y, font, 14, contentMaxW, lineH14));
   }
@@ -310,10 +315,10 @@ function drawDiuTemplate(
   );
   y -= sectionGap * 1.5;
 
-  // Bottom row: Submission date (left), Teacher's Signature (right) — aligned
+  // Bottom row: fixed position above bottom bar (not tied to content height)
   const fmtDate = formatDateDdMmYy(data.submissionDate);
   const dateText = `Submission Date: ${fmtDate}`;
-  const bottomBaseline = y;
+  const bottomBaseline = margin + 58;
 
   page.drawText(dateText, {
     x: margin,
