@@ -56,6 +56,11 @@ export default function AssignmentClient() {
         courseTitle: data.courseTitle,
         courseCode: data.courseCode,
         semester: data.semester,
+        studentId: data.studentId,
+        studentName: data.studentName,
+        section: data.section,
+        batch: useStudentStore.getState().batch,
+        university: data.studentUniversity,
       });
     } finally {
       setIsGenerating(false);

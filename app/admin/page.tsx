@@ -1,10 +1,10 @@
 import { Metadata } from "next";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { getAdminStats, getAdminUsers } from "@/actions/admin.actions";
+import { getAdminActivityReport, getAdminStats, getAdminUsers } from "@/actions/admin.actions";
 import StatsCards from "@/components/admin/StatsCards";
 import UsersTable from "@/components/admin/UsersTable";
-import AiInsightsPanel from "@/components/admin/AiInsightsPanel";
+import ActivityReport from "@/components/admin/ActivityReport";
 import Link from "next/link";
 
 export const metadata: Metadata = {
@@ -25,9 +25,10 @@ export default async function AdminPage({
   }
 
   const { page = "1", search = "" } = await searchParams;
-  const [statsResult, usersResult] = await Promise.all([
+  const [statsResult, usersResult, reportResult] = await Promise.all([
     getAdminStats(),
     getAdminUsers(Number(page) || 1, search),
+    getAdminActivityReport(),
   ]);
 
   const stats = statsResult.success && statsResult.data ? statsResult.data : {
@@ -38,6 +39,16 @@ export default async function AdminPage({
   };
 
   const usersData = usersResult.success && usersResult.data ? usersResult.data : { users: [], total: 0 };
+  const report = reportResult.success && reportResult.data ? reportResult.data : {
+    uniqueStudents: 0,
+    topDepartment: "—",
+    topDepartmentCount: 0,
+    byDepartment: [],
+    byType: [],
+    topStudents: [],
+    recentActivity: [],
+    students: [],
+  };
 
   return (
     <div className="p-8">
@@ -47,13 +58,15 @@ export default async function AdminPage({
           Upload course catalog
         </Link>
         <StatsCards stats={stats} />
+        <ActivityReport report={report} />
         <section>
-          <h2 className="mb-4 text-xl font-semibold">Users</h2>
-          <UsersTable users={usersData.users as { _id: string; name: string; email: string; image?: string; createdAt: string }[]} total={usersData.total} />
-        </section>
-        <section>
-          <h2 className="mb-4 text-xl font-semibold">AI Insights</h2>
-          <AiInsightsPanel />
+          <h2 className="mb-4 text-xl font-semibold">Signed-in users</h2>
+          <UsersTable
+            users={usersData.users}
+            total={usersData.total}
+            page={Number(page) || 1}
+            search={search}
+          />
         </section>
       </div>
     </div>

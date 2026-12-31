@@ -208,7 +208,7 @@ export default function ProjectReportPageLayout() {
       useStudentStore.setState({ studentName: data.studentName, studentId: data.studentId, department: data.department, section: data.section, semester: data.semester, university: data.studentUniversity });
       useCoverPageStore.setState({ teacherName: data.teacherName, teacherDesignation: data.teacherDesignation, teacherDepartment: data.teacherDepartment, teacherUniversity: data.teacherUniversity, courseTitle: data.courseTitle, courseCode: data.courseCode, submissionDate: data.submissionDate });
       trackEvent("cover_page_generated", { type: "final-lab-report", department: data.department });
-      await logCoverPageGeneration({ type: "final-lab-report", department: data.department, teacherName: data.teacherName, courseTitle: data.courseTitle, courseCode: data.courseCode, semester: data.semester });
+      await logCoverPageGeneration({ type: "final-lab-report", department: data.department, teacherName: data.teacherName, courseTitle: data.courseTitle, courseCode: data.courseCode, semester: data.semester, studentId: data.studentId, studentName: data.studentName, section: data.section, batch: studentStore.batch, university: data.studentUniversity });
     } finally {
       setIsGenerating(false);
     }
