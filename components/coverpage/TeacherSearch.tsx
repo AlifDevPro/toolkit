@@ -136,7 +136,7 @@ export default function TeacherSearch({
           ) : (
             results.map((t) => (
               <button
-                key={t.teacherApiId}
+                key={`${(t.department ?? "").toLowerCase()}:${t.teacherApiId}`}
                 type="button"
                 role="option"
                 onClick={() => handleSelectTeacher(t)}

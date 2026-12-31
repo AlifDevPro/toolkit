@@ -62,7 +62,58 @@ function parseFacultyHtml(html: string): ParsedTeacher[] {
       });
     }
   }
-  return teachers;
+  return dedupeTeachers(teachers);
+}
+
+function teacherCacheKey(teacher: { teacherApiId: string; department?: string }): string {
+  return `${(teacher.department ?? "").toLowerCase()}:${teacher.teacherApiId}`;
+}
+
+function dedupeTeachers<T extends { teacherApiId: string; department?: string }>(teachers: T[]): T[] {
+  const seen = new Set<string>();
+  const unique: T[] = [];
+  for (const teacher of teachers) {
+    const key = teacherCacheKey(teacher);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(teacher);
+  }
+  return unique;
+}
+
+async function cacheTeachers(teachers: ParsedTeacher[]) {
+  if (teachers.length === 0) return;
+
+  try {
+    const collection = Teacher.collection;
+    const indexes = await collection.indexes();
+    if (indexes.some((index) => index.name === "teacherApiId_1" && index.unique)) {
+      await collection.dropIndex("teacherApiId_1");
+    }
+    await Teacher.syncIndexes();
+  } catch {
+    // Continue caching even if index migration fails.
+  }
+
+  await Teacher.bulkWrite(
+    teachers.map((teacher) => ({
+      updateOne: {
+        filter: { teacherApiId: teacher.teacherApiId, department: teacher.department ?? "" },
+        update: {
+          $set: {
+            teacherApiId: teacher.teacherApiId,
+            name: teacher.name,
+            designation: teacher.designation ?? "",
+            department: teacher.department ?? "",
+            email: teacher.email ?? "",
+            phone: teacher.phone ?? "",
+            cachedAt: new Date(),
+          },
+        },
+        upsert: true,
+      },
+    }))
+  );
 }
 
 // Demo teachers for when no external API or empty results
@@ -87,27 +138,23 @@ export async function GET(request: Request) {
   try {
     await connectDB();
 
-    // 1. Search MongoDB cache first
-    const cached = await Teacher.find({
-      name: { $regex: searchQuery, $options: "i" },
-    })
-      .limit(10)
-      .lean();
+    const mapTeacher = (t: {
+      teacherApiId: string;
+      name: string;
+      designation?: string;
+      department?: string;
+      email?: string;
+      phone?: string;
+    }) => ({
+      teacherApiId: t.teacherApiId,
+      name: t.name,
+      designation: t.designation || "",
+      department: t.department || "",
+      email: t.email || "",
+      phone: t.phone || "",
+    });
 
-    if (cached.length > 0) {
-      return NextResponse.json({
-        teachers: cached.map((t) => ({
-          teacherApiId: t.teacherApiId,
-          name: t.name,
-          designation: t.designation || "",
-          department: t.department || "",
-          email: t.email || "",
-          phone: t.phone || "",
-        })),
-      });
-    }
-
-    // 2. Try external API if configured (expects FormData with keyword)
+    // 1. Prefer the live faculty search so department variants of the same slug are all returned.
     const apiUrl = process.env.TEACHER_API_BASE_URL;
     if (apiUrl && !apiUrl.includes("yourteachersource")) {
       try {
@@ -122,30 +169,25 @@ export async function GET(request: Request) {
         const html = await res.text();
         const teachers = parseFacultyHtml(html);
         if (teachers.length > 0) {
-          const toCache = teachers.map((t) => ({
-            teacherApiId: t.teacherApiId,
-            name: t.name,
-            designation: t.designation ?? "",
-            department: t.department ?? "",
-            email: t.email ?? "",
-            phone: t.phone ?? "",
-            cachedAt: new Date(),
-          }));
-          await Teacher.insertMany(toCache).catch(() => {});
-          return NextResponse.json({
-            teachers: teachers.map((t) => ({
-              teacherApiId: t.teacherApiId,
-              name: t.name,
-              designation: t.designation ?? "",
-              department: t.department ?? "",
-              email: t.email ?? "",
-              phone: t.phone ?? "",
-            })),
-          });
+          await cacheTeachers(teachers).catch(() => {});
+          return NextResponse.json({ teachers: teachers.map(mapTeacher) });
         }
       } catch {
-        // Fall through to demo
+        // Fall through to cache
       }
+    }
+
+    // 2. Search MongoDB cache if the live search is unavailable
+    const cached = await Teacher.find({
+      name: { $regex: searchQuery, $options: "i" },
+    })
+      .limit(10)
+      .lean();
+
+    if (cached.length > 0) {
+      return NextResponse.json({
+        teachers: dedupeTeachers(cached).map(mapTeacher),
+      });
     }
 
     // 3. Return demo teachers matching search
