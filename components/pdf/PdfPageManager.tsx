@@ -39,11 +39,9 @@ function PageCard({
     <div
       ref={setNodeRef}
       style={style}
-      className={`group relative flex cursor-grab flex-col rounded-lg border border-gray-200 bg-white p-2 shadow-sm transition-all active:cursor-grabbing ${
-        isDragging ? "z-10 opacity-70 shadow-lg" : "hover:shadow-md"
+      className={`group relative flex cursor-grab flex-col rounded-[14px] bg-[#f5f5f7] p-2 transition-all active:cursor-grabbing ${
+        isDragging ? "z-10 opacity-70" : "hover:bg-[#ececf0]"
       }`}
-      onMouseEnter={(e) => !isDragging && (e.currentTarget.style.borderColor = '#4f39f6')}
-      onMouseLeave={(e) => !isDragging && (e.currentTarget.style.borderColor = 'rgb(229, 231, 235)')}
       {...attributes}
       {...listeners}
     >

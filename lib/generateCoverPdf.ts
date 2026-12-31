@@ -208,14 +208,19 @@ function drawDiuTemplate(
   const contentMaxW = w - 2 * margin - labelW - 5;
   const lineH14 = 20;
 
+  page.drawText(`Course Name:`, { x: margin, y, size: 14, font: fontBold });
+  y -= Math.max(lineH, drawWrappedText(page, data.courseTitle, margin + labelW, y, font, 14, contentMaxW, lineH14));
+
   page.drawText(`Course Code:`, { x: margin, y, size: 14, font: fontBold });
   page.drawText(data.courseCode, { x: margin + labelW, y, size: 14, font });
   y -= lineH;
 
-  page.drawText(`Course Name:`, { x: margin, y, size: 14, font: fontBold });
-  y -= Math.max(lineH, drawWrappedText(page, data.courseTitle, margin + labelW, y, font, 14, contentMaxW, lineH14));
-
   if (showTopic) {
+    if (data.type === "assignment" && data.assignmentNumber?.trim()) {
+      page.drawText(`Assignment No:`, { x: margin, y, size: 14, font: fontBold });
+      page.drawText(data.assignmentNumber.trim(), { x: margin + labelW, y, size: 14, font });
+      y -= lineH;
+    }
     if (data.type === "lab-report" && data.experimentNumber?.trim()) {
       page.drawText(`Experiment No:`, { x: margin, y, size: 14, font: fontBold });
       page.drawText(data.experimentNumber.trim(), { x: margin + labelW, y, size: 14, font });
@@ -450,7 +455,9 @@ function drawDefaultTemplate(
 
   page.drawText("Course & Teacher", { x: margin, y, size: 12, font: fontBold, color: rgb(0.06, 0.09, 0.16) });
   y -= 18;
-  page.drawText(`Course: ${data.courseTitle} (${data.courseCode})`, { x: margin, y, size: 10, font });
+  page.drawText(`Course: ${data.courseTitle}`, { x: margin, y, size: 10, font });
+  y -= 16;
+  page.drawText(`Course Code: ${data.courseCode}`, { x: margin, y, size: 10, font });
   y -= 16;
   page.drawText(
     `Teacher: ${data.teacherName}${data.teacherDesignation ? `, ${data.teacherDesignation}` : ""} — ${data.teacherDepartment || "Department"}`,
@@ -499,7 +506,7 @@ const SAMPLE_DATA: CoverPageData = {
   submissionDate: "01/01/2026",
   type: "assignment",
   assignmentTitle: "Introduction to Programming",
-  assignmentNumber: "1",
+  assignmentNumber: "01",
 };
 
 // Temporarily disabled: minimal, default — only DIU shown

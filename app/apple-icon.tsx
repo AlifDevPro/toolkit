@@ -13,11 +13,12 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#4f39f6",
-          borderRadius: 24,
+          background: "#1d1d1f",
+          borderRadius: 40,
           fontSize: 48,
-          fontWeight: 700,
+          fontWeight: 600,
           color: "white",
+          letterSpacing: "-0.04em",
         }}
       >
         DIU

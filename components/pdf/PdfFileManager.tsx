@@ -26,17 +26,15 @@ function FileCard({ file, onDelete }: { file: UploadedPdfFile; onDelete: () => v
     <div
       ref={setNodeRef}
       style={style}
-      className={`group flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-all ${
-        isDragging ? "z-10 opacity-70 shadow-lg" : "hover:shadow-md"
+      className={`group flex items-center gap-3 rounded-[14px] bg-[#f5f5f7] p-4 transition-all ${
+        isDragging ? "z-10 opacity-70" : "hover:bg-[#ececf0]"
       }`}
-      onMouseEnter={(e) => !isDragging && (e.currentTarget.style.borderColor = '#4f39f6')}
-      onMouseLeave={(e) => !isDragging && (e.currentTarget.style.borderColor = 'rgb(229, 231, 235)')}
     >
       <div className="cursor-grab touch-none active:cursor-grabbing" {...attributes} {...listeners}>
         <GripVertical className="size-5 text-gray-400" />
       </div>
-      <div className="flex size-12 items-center justify-center rounded-lg" style={{ backgroundColor: 'rgba(79, 57, 246, 0.1)' }}>
-        <FileText className="size-6" style={{ color: '#4f39f6' }} />
+      <div className="flex size-12 items-center justify-center rounded-lg" style={{ backgroundColor: 'rgba(29, 29, 31, 0.06)' }}>
+        <FileText className="size-6" style={{ color: '#0071e3' }} />
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-gray-900">{file.file.name}</p>

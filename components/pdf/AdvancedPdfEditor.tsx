@@ -126,10 +126,10 @@ export default function AdvancedPdfEditor() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+      <div className="rounded-[18px] bg-white p-6 sm:p-8">
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">PDF Editor</h2>
+            <h2 className="text-[21px] font-semibold tracking-[-0.02em] text-[#1d1d1f]">PDF Editor</h2>
             <p className="text-sm text-gray-500">Upload, reorder, delete pages, and merge PDFs</p>
           </div>
           <div className="flex gap-2">
@@ -176,7 +176,7 @@ export default function AdvancedPdfEditor() {
             e.preventDefault();
             e.dataTransfer.dropEffect = "copy";
           }}
-          className="mb-6 flex min-h-[140px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 bg-gray-50/50 py-8 transition-colors hover:border-indigo-400 hover:bg-indigo-50/30"
+          className="mb-6 flex min-h-[140px] cursor-pointer flex-col items-center justify-center rounded-[18px] bg-[#f5f5f7] py-8 transition-colors hover:bg-[#ececf0]"
         >
           <FileText className="size-10 text-gray-400" />
           <p className="mt-2 text-base font-medium text-gray-600">
@@ -220,9 +220,9 @@ export default function AdvancedPdfEditor() {
               onClick={handleMergeAndDownload}
               disabled={isProcessing}
               className="gap-2 text-white hover:text-white"
-              style={{ backgroundColor: isProcessing ? '#9ca3af' : '#4f39f6' }}
-              onMouseEnter={(e) => !isProcessing && (e.currentTarget.style.backgroundColor = '#4228e0')}
-              onMouseLeave={(e) => !isProcessing && (e.currentTarget.style.backgroundColor = '#4f39f6')}
+              style={{ backgroundColor: isProcessing ? '#9ca3af' : '#0071e3' }}
+              onMouseEnter={(e) => !isProcessing && (e.currentTarget.style.backgroundColor = '#0077ed')}
+              onMouseLeave={(e) => !isProcessing && (e.currentTarget.style.backgroundColor = '#0071e3')}
             >
               {isProcessing ? (
                 "Processing..."

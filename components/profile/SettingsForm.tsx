@@ -83,7 +83,7 @@ export default function SettingsForm({ session }: { session: Session }) {
           <div className="flex items-center gap-4">
             <Avatar className="size-16">
               <AvatarImage src={session.user?.image ?? undefined} alt={session.user?.name ?? ""} />
-              <AvatarFallback className="text-lg text-white" style={{ backgroundColor: '#4f39f6' }}>
+              <AvatarFallback className="text-lg text-white" style={{ backgroundColor: '#0071e3' }}>
                 {session.user?.name?.[0]?.toUpperCase() ?? "U"}
               </AvatarFallback>
             </Avatar>
@@ -109,11 +109,11 @@ export default function SettingsForm({ session }: { session: Session }) {
             </div>
           </div>
           {(session.user as { role?: string }).role === "admin" && (
-            <div className="flex items-center gap-3 rounded-lg p-4" style={{ border: '1px solid rgba(79, 57, 246, 0.3)', backgroundColor: 'rgba(79, 57, 246, 0.05)' }}>
-              <Shield className="size-5" style={{ color: '#4f39f6' }} />
+            <div className="flex items-center gap-3 rounded-lg p-4" style={{ border: '1px solid rgba(0, 113, 227, 0.25)', backgroundColor: 'rgba(0, 113, 227, 0.06)' }}>
+              <Shield className="size-5" style={{ color: '#0071e3' }} />
               <div className="flex-1">
-                <p className="text-sm font-medium" style={{ color: '#4f39f6' }}>Role</p>
-                <p className="text-sm" style={{ color: '#4f39f6' }}>Administrator</p>
+                <p className="text-sm font-medium" style={{ color: '#0071e3' }}>Role</p>
+                <p className="text-sm" style={{ color: '#0071e3' }}>Administrator</p>
               </div>
             </div>
           )}

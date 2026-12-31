@@ -65,7 +65,7 @@ export default function StudentNameSearch({
       />
       {showDropdown && (
         <div
-          className="absolute top-full z-50 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-gray-200 bg-white shadow-lg"
+          className="absolute top-full z-50 mt-2 max-h-60 w-full overflow-auto rounded-2xl border border-black/5 bg-white/95 shadow-[0_12px_40px_rgba(0,0,0,0.12)] backdrop-blur-xl"
           role="listbox"
         >
           <div className="px-3 py-2 text-xs font-medium text-gray-500">Saved Profiles</div>
@@ -80,11 +80,11 @@ export default function StudentNameSearch({
                 setShowDropdown(false);
               }}
                 className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors"
-                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgba(79, 57, 246, 0.05)'}
+                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgba(0, 113, 227, 0.06)'}
                 onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
             >
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: 'rgba(79, 57, 246, 0.1)' }}>
-                <GraduationCap className="size-4" style={{ color: '#4f39f6' }} />
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: 'rgba(29, 29, 31, 0.06)' }}>
+                <GraduationCap className="size-4" style={{ color: '#0071e3' }} />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-gray-900">{profile.studentName}</p>

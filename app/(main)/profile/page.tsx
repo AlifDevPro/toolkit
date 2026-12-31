@@ -5,7 +5,7 @@ import CoverPageLayout from "@/components/coverpage/CoverPageLayout";
 import ProfileForm from "@/components/profile/ProfileForm";
 
 export const metadata: Metadata = {
-  title: "Profile | CoverPage",
+  title: "Profile",
   description: "Manage your student profile",
 };
 
@@ -18,7 +18,7 @@ export default async function ProfilePage() {
   return (
     <CoverPageLayout>
       <div className="mx-auto w-full max-w-4xl">
-        <h1 className="font-heading mb-8 text-2xl font-semibold text-gray-900">Profile</h1>
+        <h1 className="apple-headline mb-10 text-center text-[40px]">Profile</h1>
         <ProfileForm />
       </div>
     </CoverPageLayout>

@@ -64,6 +64,8 @@ Create a `.env.local` file and configure:
 | `GOOGLE_CLIENT_ID` | No | Google OAuth client ID (for sign-in) |
 | `GOOGLE_CLIENT_SECRET` | No | Google OAuth client secret |
 | `GROQ_API_KEY` | No | Groq API key (for AI features, if used) |
+| `OPENAI_API_KEY` | Yes, for catalog upload | OpenAI API key used to extract courses from offer PDFs |
+| `OPENAI_COURSE_MODEL` | No | Cheap vision model for extraction (default `gpt-4.1-mini`) |
 | `TEACHER_API_BASE_URL` | No | DIU faculty API URL (default included) |
 | `NEXT_PUBLIC_SITE_URL` | Yes (prod) | Production URL for SEO, sitemap, OG images |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | No | Google Analytics 4 ID |

@@ -12,7 +12,7 @@ export default async function ToolsLayout({
   children: React.ReactNode;
 }) {
   await headers();
-  
+
   let session = null;
   try {
     session = await auth();
@@ -21,7 +21,7 @@ export default async function ToolsLayout({
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-[#f5f5f7]">
       <Navbar session={session} />
       <main className="flex-1">{children}</main>
       <Footer />

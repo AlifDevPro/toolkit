@@ -49,7 +49,7 @@ export default function CourseSelector({
           </select>
         </div>
       )}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="space-y-4">
         <div>
           <Label htmlFor="courseTitle">Course Title</Label>
           <Input

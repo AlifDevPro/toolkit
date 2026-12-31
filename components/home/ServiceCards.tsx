@@ -1,120 +1,77 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 
 const services = [
   {
     href: "/assignment",
-    title: "DIU Cover Page Generator",
-    description: "Create Daffodil International University cover pages for assignments with correct DIU format.",
-    icon: (
-      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-10 shrink-0" aria-hidden>
-        <rect x="10" y="6" width="24" height="32" rx="2" fill="#fff" stroke="#4f39f6" strokeWidth="2" />
-        <path d="M16 16h14M16 22h12M16 28h8" stroke="#4f39f6" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="34" cy="34" r="6" fill="#4f39f6" fillOpacity="0.2" />
-        <path d="M32 34l1.5 1.5 3-3" stroke="#4f39f6" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
+    eyebrow: "Assignment",
+    title: "A cover page that looks official.",
+    description: "Generate a correctly formatted DIU assignment cover in seconds.",
+    tone: "light" as const,
   },
   {
     href: "/lab-report",
-    title: "Lab Report Cover Page",
-    description: "Lab report covers with experiment details and partner names.",
-    icon: (
-      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-10 shrink-0" aria-hidden>
-        <path d="M24 6v6l-10 20v6h20v-6l-10-20V6" fill="#fff" stroke="#4f39f6" strokeWidth="2" strokeLinejoin="round" />
-        <path d="M20 6h8" stroke="#4f39f6" strokeWidth="2" strokeLinecap="round" />
-        <ellipse cx="24" cy="30" rx="8" ry="4" fill="#4f39f6" fillOpacity="0.12" />
-      </svg>
-    ),
+    eyebrow: "Lab Report",
+    title: "Experiment details, already in place.",
+    description: "Lab covers with course, experiment, and partner fields.",
+    tone: "dark" as const,
   },
   {
     href: "/final-lab-report",
-    title: "DIU Final Lab Report Cover",
-    description: "Daffodil International University final lab report and project cover pages.",
-    icon: (
-      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-10 shrink-0" aria-hidden>
-        <rect x="10" y="8" width="24" height="28" rx="2" fill="#fff" stroke="#4f39f6" strokeWidth="2" />
-        <path d="M10 16h24" stroke="#4f39f6" strokeWidth="2" strokeLinecap="round" />
-        <rect x="14" y="24" width="4" height="8" rx="1" fill="#4f39f6" fillOpacity="0.25" />
-        <rect x="22" y="20" width="4" height="12" rx="1" fill="#4f39f6" fillOpacity="0.3" />
-        <rect x="30" y="22" width="4" height="10" rx="1" fill="#4f39f6" fillOpacity="0.25" />
-        <path d="M14 40h16" stroke="#4f39f6" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    ),
+    eyebrow: "Final Lab Report",
+    title: "The last page before submission.",
+    description: "Final lab and project covers, formatted for DIU.",
+    tone: "light" as const,
   },
   {
     href: "/pdf-tools",
-    title: "DIU PDF Merger & Editor",
-    description: "Merge and edit PDFs for DIU assignments—free, no signup required.",
-    icon: (
-      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-10 shrink-0" aria-hidden>
-        <rect x="8" y="8" width="14" height="20" rx="2" fill="#fff" stroke="#4f39f6" strokeWidth="2" />
-        <rect x="22" y="14" width="14" height="20" rx="2" fill="#fff" stroke="#4f39f6" strokeWidth="2" />
-        <path d="M19 26l6 4 6-4" stroke="#4f39f6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
+    eyebrow: "PDF Tools",
+    title: "Merge. Reorder. Download.",
+    description: "Combine assignment files into one PDF. Free, in the browser.",
+    tone: "dark" as const,
   },
 ];
 
 export default function ServiceCards() {
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-50 via-white to-indigo-50/60 px-6 py-16 sm:px-12 sm:py-20">
-      {/* Subtle background elements */}
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#4f39f6]/5 blur-3xl" />
-        <div className="absolute -left-20 -bottom-20 h-48 w-48 rounded-full bg-indigo-300/10 blur-2xl" />
-      </div>
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.02]"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%234f39f6'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-        }}
-      />
-
-      <div className="relative">
-        {/* Section header */}
-        <div className="mb-12 text-center">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#4f39f6]/20 bg-[#4f39f6]/5 px-4 py-1.5 text-sm font-medium text-[#4f39f6]">
-            What we offer
-          </div>
-          <h2 className="font-heading text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-            All-in-One Student Platform for DIU
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-slate-600">
-            Free DIU tools for Daffodil International University students — cover pages, PDF merge, and more.
-          </p>
-        </div>
-
-        {/* Cards grid */}
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {services.map((service) => (
+    <section className="bg-white px-3 py-3 sm:px-4">
+      <div className="mx-auto grid max-w-[1260px] grid-cols-1 gap-3 md:grid-cols-2">
+        {services.map((service) => {
+          const dark = service.tone === "dark";
+          return (
             <Link
               key={service.href}
               href={service.href}
-              className="group relative flex flex-col rounded-2xl border border-slate-200/80 bg-white/80 p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-2 hover:border-[#4f39f6]/30 hover:shadow-lg hover:shadow-[#4f39f6]/10"
+              className={`group relative flex min-h-[420px] flex-col overflow-hidden rounded-[28px] px-8 py-12 text-center transition-transform duration-500 hover:scale-[1.01] sm:min-h-[480px] sm:px-12 ${
+                dark ? "bg-[#000000] text-white" : "bg-[#f5f5f7] text-[#1d1d1f]"
+              }`}
             >
-              {/* Icon container */}
-              <div
-                className="mb-4 flex size-14 items-center justify-center rounded-2xl transition-colors duration-300 group-hover:bg-[#4f39f6]/10"
-                style={{ color: "#4f39f6", backgroundColor: "rgba(79, 57, 246, 0.08)" }}
-              >
-                {service.icon}
-              </div>
-
-              <h3 className="font-heading text-base font-semibold text-slate-900 sm:text-lg">
+              <p className={`text-[17px] font-semibold ${dark ? "text-white" : "text-[#1d1d1f]"}`}>
+                {service.eyebrow}
+              </p>
+              <h2 className="apple-headline mx-auto mt-2 max-w-[16ch] text-[32px] sm:text-[40px]" style={{ color: dark ? "#f5f5f7" : undefined }}>
                 {service.title}
-              </h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
+              </h2>
+              <p className={`mx-auto mt-3 max-w-[34ch] text-[17px] ${dark ? "text-[#a1a1a6]" : "text-[#6e6e73]"}`}>
                 {service.description}
               </p>
-
-              <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#4f39f6] transition-all group-hover:gap-3">
-                Get started
-                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+              <span className={`mt-5 text-[17px] ${dark ? "text-[#2997ff]" : "text-[#0066cc]"}`}>
+                Learn more &gt;
               </span>
+              <div
+                className={`mx-auto mt-auto h-36 w-28 rounded-[8px] shadow-[0_18px_40px_rgba(0,0,0,0.12)] ${
+                  dark ? "bg-[#1d1d1f]" : "bg-white"
+                }`}
+              >
+                <div className="flex h-full flex-col items-center px-4 pt-6">
+                  <div className={`h-6 w-6 rounded-full ${dark ? "bg-white/80" : "bg-[#1d1d1f]"}`} />
+                  <div className={`mt-4 h-1 w-12 rounded-full ${dark ? "bg-white/40" : "bg-[#1d1d1f]/70"}`} />
+                  <div className={`mt-6 h-1 w-full rounded-full ${dark ? "bg-white/15" : "bg-[#e8e8ed]"}`} />
+                  <div className={`mt-2 h-1 w-[80%] rounded-full ${dark ? "bg-white/10" : "bg-[#e8e8ed]"}`} />
+                </div>
+              </div>
             </Link>
-          ))}
-        </div>
+          );
+        })}
       </div>
     </section>
   );

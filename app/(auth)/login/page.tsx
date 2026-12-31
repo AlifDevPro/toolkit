@@ -4,8 +4,8 @@ import { redirect } from "next/navigation";
 import LoginForm from "./LoginForm";
 
 export const metadata: Metadata = {
-  title: "Login | CoverPage",
-  description: "Sign in to CoverPage with Google",
+  title: "Sign in",
+  description: "Sign in to DIU Toolkit with Google",
 };
 
 export default async function LoginPage() {
@@ -16,20 +16,18 @@ export default async function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
-      <div className="w-full max-w-md animate-fadeIn">
-        <div className="rounded-xl border border-border bg-white p-8 shadow-sm">
-          <h1 className="font-heading text-2xl font-semibold">Welcome to CoverPage</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Sign in to save your profiles and courses across devices.
-          </p>
-          <div className="mt-8">
-            <LoginForm />
-          </div>
-          <p className="mt-6 text-center text-xs text-muted-foreground">
-            By signing in, you agree to use CoverPage for academic purposes only.
-          </p>
+    <div className="flex min-h-[calc(100vh-48px)] items-center justify-center px-4 py-16">
+      <div className="w-full max-w-[420px] animate-fadeIn text-center">
+        <h1 className="apple-headline text-[40px] sm:text-[48px]">Sign in.</h1>
+        <p className="apple-subhead mt-3">
+          Save profiles and courses across devices. Everything else stays free without an account.
+        </p>
+        <div className="mt-10">
+          <LoginForm />
         </div>
+        <p className="mt-8 text-[12px] leading-relaxed text-[#86868b]">
+          By signing in, you agree to use DIU Toolkit for academic purposes only.
+        </p>
       </div>
     </div>
   );

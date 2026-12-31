@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import TeacherSearch from "./TeacherSearch";
 import CourseSelector from "./CourseSelector";
+import AssignmentNumberStepper from "./AssignmentNumberStepper";
 import { DEFAULT_UNIVERSITY } from "@/lib/constants";
 
 const assignmentSchema = z.object({
@@ -71,7 +72,7 @@ export default function StudentInfoForm({
       courseTitle: coverStore.courseTitle,
       submissionDate: coverStore.submissionDate || new Date().toISOString().split("T")[0],
       assignmentTitle: "",
-      assignmentNumber: "",
+      assignmentNumber: "01",
     },
   });
 
@@ -125,7 +126,7 @@ export default function StudentInfoForm({
     onGenerate(data);
   };
 
-  const sectionClass = "space-y-4 rounded-lg border-2 border-[var(--primary)]/30 bg-white p-4";
+  const sectionClass = "space-y-4 rounded-[18px] bg-white p-6";
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -267,10 +268,9 @@ export default function StudentInfoForm({
           </div>
           <div>
             <Label htmlFor="assignmentNumber">Assignment Number</Label>
-            <Input
-              id="assignmentNumber"
-              {...form.register("assignmentNumber")}
-              className="mt-2 rounded-lg"
+            <AssignmentNumberStepper
+              value={form.watch("assignmentNumber")}
+              onChange={(value) => form.setValue("assignmentNumber", value, { shouldValidate: true })}
             />
             {form.formState.errors.assignmentNumber && (
               <p className="mt-1 text-sm text-destructive">{form.formState.errors.assignmentNumber.message}</p>

@@ -27,7 +27,7 @@ export default function LoginForm() {
       type="button"
       disabled={isLoading}
       onClick={handleSignIn}
-      className="flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-white px-6 py-3 font-medium transition-colors hover:bg-[var(--surface)] focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60"
+      className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#d2d2d7] bg-white px-6 text-[17px] text-[#1d1d1f] transition-colors hover:bg-[#f5f5f7] focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60"
     >
       {isLoading ? (
         <>

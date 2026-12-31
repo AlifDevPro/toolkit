@@ -88,17 +88,17 @@ export default function SavedProfilesPopup({ onSelect }: SavedProfilesPopupProps
         onClick={() => setDismissed(true)}
       />
       <div
-        className="fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 animate-fadeIn rounded-2xl border border-gray-200 bg-white p-6 shadow-xl"
+        className="fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 animate-fadeIn rounded-[22px] bg-white p-6 shadow-[0_24px_80px_rgba(0,0,0,0.18)]"
         role="dialog"
         aria-label="Saved profiles"
         aria-modal="true"
       >
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="flex size-10 items-center justify-center rounded-full" style={{ backgroundColor: 'rgba(79, 57, 246, 0.1)' }}>
-              <User className="size-5" style={{ color: '#4f39f6' }} />
+            <div className="flex size-10 items-center justify-center rounded-full" style={{ backgroundColor: 'rgba(29, 29, 31, 0.06)' }}>
+              <User className="size-5" style={{ color: '#0071e3' }} />
             </div>
-            <h3 className="text-lg font-semibold text-gray-900">Saved Profiles</h3>
+            <h3 className="text-[21px] font-semibold tracking-[-0.02em] text-[#1d1d1f]">Saved Profiles</h3>
           </div>
           <Button
             variant="ghost"
@@ -114,7 +114,7 @@ export default function SavedProfilesPopup({ onSelect }: SavedProfilesPopupProps
         <ul className="space-y-2">
           {profiles.map((p) => (
             <li key={p.studentId}>
-              <div className="flex items-center gap-2 rounded-xl border border-gray-200 transition-colors hover:border-indigo-300 hover:bg-indigo-50/50">
+              <div className="flex items-center gap-2 rounded-xl border border-gray-200 transition-colors hover:bg-[#f5f5f7]">
                 <button
                   type="button"
                   onClick={() => {
@@ -123,8 +123,8 @@ export default function SavedProfilesPopup({ onSelect }: SavedProfilesPopupProps
                   }}
                   className="flex flex-1 items-center gap-3 px-4 py-3 text-left"
                 >
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: 'rgba(79, 57, 246, 0.1)' }}>
-                    <GraduationCap className="size-5" style={{ color: '#4f39f6' }} />
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: 'rgba(29, 29, 31, 0.06)' }}>
+                    <GraduationCap className="size-5" style={{ color: '#0071e3' }} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <span className="block font-mono text-sm font-medium text-gray-900">{p.studentId}</span>
@@ -139,9 +139,9 @@ export default function SavedProfilesPopup({ onSelect }: SavedProfilesPopupProps
                     onClick={(e) => handleEdit(e, p.studentId)}
                     className="size-8"
                     aria-label="Edit profile"
-                    style={{ color: '#4f39f6' }}
+                    style={{ color: '#0071e3' }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = 'rgba(79, 57, 246, 0.1)';
+                      e.currentTarget.style.backgroundColor = 'rgba(29, 29, 31, 0.06)';
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.backgroundColor = 'transparent';

@@ -53,13 +53,8 @@ const breadcrumbSchema = {
 export default function AssignmentPage() {
   return (
     <CoverPageLayout>
-      <div className="mx-auto max-w-7xl">
-        <JsonLd data={[coverPageSchema, breadcrumbSchema]} />
-        <h1 className="font-heading mb-8 text-2xl font-semibold text-gray-900 sm:text-3xl">
-          DIU Cover Page Generator – Daffodil International University
-        </h1>
-        <AssignmentPageLayout />
-      </div>
+      <JsonLd data={[coverPageSchema, breadcrumbSchema]} />
+      <AssignmentPageLayout />
     </CoverPageLayout>
   );
 }

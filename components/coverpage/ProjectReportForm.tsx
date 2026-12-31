@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import TeacherSearch from "./TeacherSearch";
 import CourseSelector from "./CourseSelector";
+import AssignmentNumberStepper from "./AssignmentNumberStepper";
 import { DEFAULT_UNIVERSITY } from "@/lib/constants";
 
 const finalLabReportSchema = z.object({
@@ -39,7 +40,7 @@ interface ProjectReportFormProps {
   selectedProfile?: { studentId: string; studentName: string; department: string; section: string; semester: string; batch: string } | null;
 }
 
-const sectionClass = "space-y-4 rounded-lg border-2 border-[var(--primary)]/30 bg-white p-4";
+const sectionClass = "space-y-4 rounded-[18px] bg-white p-6";
 
 export default function ProjectReportForm({ onGenerate, isGenerating = false, selectedProfile }: ProjectReportFormProps) {
   const { saveProfile } = useLocalProfiles();
@@ -59,7 +60,7 @@ export default function ProjectReportForm({ onGenerate, isGenerating = false, se
       courseCode: coverStore.courseCode,
       submissionDate: coverStore.submissionDate || new Date().toISOString().split("T")[0],
       experimentName: "",
-      experimentNumber: "",
+      experimentNumber: "01",
       labPartnerNames: "",
     },
   });
@@ -122,7 +123,14 @@ export default function ProjectReportForm({ onGenerate, isGenerating = false, se
         <h4 className="font-medium">Experiment Details</h4>
         <div className="space-y-4">
           <div><Label htmlFor="experimentName">Experiment Name</Label><Input id="experimentName" {...form.register("experimentName")} placeholder="e.g. Ohm's Law" className="mt-2 rounded-lg" /></div>
-          <div><Label htmlFor="experimentNumber">Experiment Number</Label><Input id="experimentNumber" {...form.register("experimentNumber")} placeholder="e.g. 01" className="mt-2 rounded-lg" /></div>
+          <div>
+            <Label htmlFor="experimentNumber">Experiment Number</Label>
+            <AssignmentNumberStepper
+              label="Experiment number"
+              value={form.watch("experimentNumber")}
+              onChange={(value) => form.setValue("experimentNumber", value, { shouldValidate: true })}
+            />
+          </div>
           <div><Label htmlFor="submissionDate">Submission Date</Label><Input id="submissionDate" type="date" {...form.register("submissionDate")} className="mt-2 rounded-lg" /></div>
         </div>
       </div>

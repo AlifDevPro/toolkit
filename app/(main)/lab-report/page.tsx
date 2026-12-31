@@ -42,13 +42,8 @@ const breadcrumbSchema = {
 export default function LabReportPage() {
   return (
     <CoverPageLayout>
-      <div className="mx-auto max-w-7xl">
-        <JsonLd data={[schema, breadcrumbSchema]} />
-        <h1 className="font-heading mb-8 text-2xl font-semibold text-gray-900 sm:text-3xl">
-          DIU Lab Report Cover Page – Daffodil International University
-        </h1>
-        <LabReportPageLayout />
-      </div>
+      <JsonLd data={[schema, breadcrumbSchema]} />
+      <LabReportPageLayout />
     </CoverPageLayout>
   );
 }

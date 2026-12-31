@@ -94,18 +94,12 @@ const faqSchema = {
 
 export default function HomePage() {
   return (
-    <div className="mx-auto max-w-screen-xl px-4 py-12 md:px-8">
+    <div className="bg-white">
       <JsonLd data={[websiteSchema, faqSchema]} />
       <HeroSection />
-      <div className="mt-16">
-        <ServiceCards />
-      </div>
-      <div className="mt-16">
-        <HowItWorks />
-      </div>
-      <div className="mt-16">
-        <FeaturesSection />
-      </div>
+      <ServiceCards />
+      <HowItWorks />
+      <FeaturesSection />
     </div>
   );
 }

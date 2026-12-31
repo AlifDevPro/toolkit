@@ -56,7 +56,7 @@ export default function TemplateSelector({ type }: TemplateSelectorProps) {
 
   return (
     <div className="mb-3 flex flex-wrap gap-2">
-      <span className="w-full text-xs font-medium uppercase tracking-wide text-gray-500">Template</span>
+      <span className="w-full text-[13px] font-medium text-[#6e6e73]">Template</span>
       <div className="flex gap-2">
         {TEMPLATES.map((t) => (
           <button
@@ -65,7 +65,7 @@ export default function TemplateSelector({ type }: TemplateSelectorProps) {
             onClick={() => setTemplate(t.id)}
             className={`flex flex-col items-center gap-1 rounded-lg border-2 p-1 transition-all ${
               effectiveTemplate === t.id
-                ? "border-indigo-500 bg-indigo-50"
+                ? "border-[#0071e3] bg-[#0071e3]/5"
                 : "border-gray-200 bg-white hover:border-gray-300"
             }`}
           >

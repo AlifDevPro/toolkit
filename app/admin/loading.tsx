@@ -1,7 +1,7 @@
 export default function AdminLoading() {
   return (
-    <div className="flex min-h-screen items-center justify-center">
-      <div className="h-12 w-12 animate-pulse rounded-lg bg-muted" />
+    <div className="flex min-h-screen items-center justify-center bg-[#f5f5f7]">
+      <div className="size-8 animate-pulse rounded-full bg-[#d2d2d7]" />
     </div>
   );
 }

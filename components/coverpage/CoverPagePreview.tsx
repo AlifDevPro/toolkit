@@ -98,7 +98,7 @@ export default function CoverPagePreview({
   }, [coverPdfBytes, files, selectedTemplate, type]);
 
   return (
-    <div className="min-h-[360px] overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
+    <div className="min-h-[360px] overflow-hidden rounded-[14px] bg-[#f5f5f7]">
       {previewUrl ? (
         <embed
           src={`${previewUrl}#toolbar=0&navpanes=0&view=Fit`}

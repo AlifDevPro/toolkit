@@ -24,7 +24,7 @@ export default function DeveloperAvatar({
     return (
       <div
         className={`flex shrink-0 items-center justify-center rounded-2xl text-3xl font-bold text-white ${className}`}
-        style={{ backgroundColor: "#4f39f6" }}
+        style={{ backgroundColor: "#0071e3" }}
       >
         {initials}
       </div>

@@ -1,64 +1,64 @@
-import {
-  Save,
-  Zap,
-  FileCheck,
-  Shield,
-  Smartphone,
-  Clock,
-} from "lucide-react";
+import Link from "next/link";
 
 const features = [
   {
-    icon: Save,
-    title: "Smart Profiles",
-    description: "Your info saved locally and in cloud—zero re-entry.",
+    title: "Smart profiles",
+    description: "Save your details locally, and in the cloud when you sign in.",
   },
   {
-    icon: Zap,
-    title: "Instant Teacher Search",
-    description: "Debounced autocomplete with DB caching.",
+    title: "Teacher search",
+    description: "Autocomplete with cached faculty data, so names stay exact.",
   },
   {
-    icon: FileCheck,
-    title: "Professional Output",
-    description: "University-approved cover page formats.",
+    title: "University format",
+    description: "Cover layouts built for Daffodil International University.",
   },
   {
-    icon: Shield,
-    title: "Free Forever",
-    description: "No subscriptions, no paywalls.",
+    title: "Free, always",
+    description: "No subscriptions. No watermarks. No account required to start.",
   },
   {
-    icon: Smartphone,
-    title: "Mobile Friendly",
-    description: "Works on any device, any screen size.",
+    title: "Works everywhere",
+    description: "Phone, tablet, or laptop — the same calm workspace.",
   },
   {
-    icon: Clock,
-    title: "Save Time",
-    description: "Generate in seconds, not minutes.",
+    title: "Seconds, not minutes",
+    description: "Generate, merge, and download without leaving the page.",
   },
 ];
 
 export default function FeaturesSection() {
   return (
-    <section className="animate-fadeIn py-16">
-      <h2 className="font-heading mb-12 text-center text-3xl font-semibold">
-        Why CoverPage?
-      </h2>
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <section className="bg-[#f5f5f7] px-4 py-24 md:py-32">
+      <div className="mx-auto max-w-[980px] text-center">
+        <h2 className="apple-headline text-[32px] sm:text-[48px]">
+          Built to stay out of your way.
+        </h2>
+        <p className="apple-subhead mx-auto mt-4 max-w-xl">
+          Every detail is there when you need it. Nothing extra when you don’t.
+        </p>
+      </div>
+
+      <div className="mx-auto mt-16 grid max-w-[980px] grid-cols-1 gap-x-12 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
         {features.map((feature) => (
-          <div
-            key={feature.title}
-            className="flex gap-4 rounded-xl border border-border bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
-          >
-            <feature.icon className="size-10 shrink-0 text-primary" aria-hidden />
-            <div>
-              <h3 className="font-semibold">{feature.title}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{feature.description}</p>
-            </div>
+          <div key={feature.title}>
+            <h3 className="text-[21px] font-semibold tracking-[-0.02em] text-[#1d1d1f]">
+              {feature.title}
+            </h3>
+            <p className="mt-2 text-[17px] leading-relaxed text-[#6e6e73]">{feature.description}</p>
           </div>
         ))}
+      </div>
+
+      <div className="mx-auto mt-24 max-w-[720px] text-center">
+        <h2 className="apple-headline text-[32px] sm:text-[40px]">Ready when you are.</h2>
+        <p className="apple-subhead mt-3">Start with an assignment cover. It takes less than a minute.</p>
+        <Link
+          href="/assignment"
+          className="mt-8 inline-flex h-11 items-center rounded-full bg-[#0071e3] px-6 text-[17px] text-white transition-colors hover:bg-[#0077ed]"
+        >
+          Generate a cover page
+        </Link>
       </div>
     </section>
   );

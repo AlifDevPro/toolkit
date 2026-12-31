@@ -5,10 +5,11 @@ import { getAdminStats, getAdminUsers } from "@/actions/admin.actions";
 import StatsCards from "@/components/admin/StatsCards";
 import UsersTable from "@/components/admin/UsersTable";
 import AiInsightsPanel from "@/components/admin/AiInsightsPanel";
+import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Admin Dashboard | CoverPage",
-  description: "CoverPage admin dashboard",
+  title: "Admin Dashboard",
+  description: "DIU Toolkit admin dashboard",
 };
 
 export const dynamic = "force-dynamic";
@@ -40,8 +41,11 @@ export default async function AdminPage({
 
   return (
     <div className="p-8">
-      <h1 className="font-heading mb-8 text-3xl font-semibold">Admin Dashboard</h1>
+      <h1 className="apple-headline mb-8 text-[40px]">Admin Dashboard</h1>
       <div className="space-y-8">
+        <Link href="/admin/courses" className="inline-flex h-11 items-center rounded-full bg-[#0071e3] px-5 text-[15px] text-white hover:bg-[#0077ed]">
+          Upload course catalog
+        </Link>
         <StatsCards stats={stats} />
         <section>
           <h2 className="mb-4 text-xl font-semibold">Users</h2>

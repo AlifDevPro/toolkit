@@ -34,7 +34,7 @@ export default function AiInsightsPanel() {
   };
 
   return (
-    <div className="rounded-xl border border-border bg-white p-6">
+    <div className="rounded-[18px] bg-white p-6">
       <div className="mb-4 flex items-center justify-between">
         <p className="text-sm text-muted-foreground">Groq-powered analytics</p>
         <Button onClick={fetchInsights} disabled={loading} size="sm" className="gap-2">

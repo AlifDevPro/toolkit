@@ -17,7 +17,7 @@ export default function UsersTable({
   total: number;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-white overflow-hidden">
+    <div className="overflow-hidden rounded-[18px] bg-white">
       <table className="w-full">
         <thead className="border-b border-border bg-[var(--surface)]">
           <tr>

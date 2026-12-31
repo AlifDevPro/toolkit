@@ -54,21 +54,13 @@ const breadcrumbSchema = {
 
 export default function PdfToolsPage() {
   return (
-    <div className="mx-auto max-w-screen-xl px-4 py-8 md:px-8">
+    <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-8 md:py-16">
       <JsonLd data={[mergerSchema, editorSchema, breadcrumbSchema]} />
-      <h1 className="font-heading mb-4 text-3xl font-semibold text-gray-900">
-        DIU PDF Merger & Editor – Free for Daffodil International University Students
-      </h1>
-      <p className="mb-8 max-w-2xl text-muted-foreground">
-        Merge and edit your DIU assignment PDFs online for free. Upload multiple PDFs, reorder,
-        delete, and merge — no signup or software needed. Built specifically for Daffodil
-        International University students.
-      </p>
       <PdfToolsClient />
-      <p className="mt-8 text-sm text-muted-foreground">
+      <p className="mt-10 text-center text-[14px] text-[#6e6e73]">
         Need a cover page?{" "}
-        <Link href="/assignment" className="font-medium text-[#4f39f6] hover:underline">
-          DIU Cover Page Generator
+        <Link href="/assignment" className="apple-link">
+          Generate one &gt;
         </Link>
       </p>
     </div>

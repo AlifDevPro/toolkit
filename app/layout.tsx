@@ -1,20 +1,21 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Merriweather, DM_Sans, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { siteUrl, defaultKeywords, brandColor } from "@/lib/seo";
 import { WarmupTrigger } from "@/components/WarmupTrigger";
 import { JsonLd } from "@/components/seo/JsonLd";
 
-const merriweather = Merriweather({
-  subsets: ["latin"],
-  weight: ["300", "400", "700"],
-  variable: "--font-heading",
-});
-
-const dmSans = DM_Sans({
+const inter = Inter({
   subsets: ["latin"],
   variable: "--font-body",
+  display: "swap",
+});
+
+const interHeading = Inter({
+  subsets: ["latin"],
+  variable: "--font-heading",
+  display: "swap",
 });
 
 const jetbrains = JetBrains_Mono({
@@ -103,8 +104,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${merriweather.variable} ${dmSans.variable} ${jetbrains.variable}`}
-      style={{ fontFamily: "var(--font-body), sans-serif" }}
+      className={`${inter.variable} ${interHeading.variable} ${jetbrains.variable}`}
+      style={{
+        fontFamily:
+          '-apple-system, BlinkMacSystemFont, var(--font-body), "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif',
+      }}
     >
       <head>
         <meta name="theme-color" content={brandColor} />

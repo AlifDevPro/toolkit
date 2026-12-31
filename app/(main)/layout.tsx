@@ -11,9 +11,8 @@ export default async function MainLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // Force fresh session check on every request
   await headers();
-  
+
   let session = null;
   try {
     session = await auth();
@@ -22,7 +21,7 @@ export default async function MainLayout({
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-white">
       <Navbar session={session} />
       <main className="flex-1">{children}</main>
       <Footer />

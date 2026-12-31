@@ -20,7 +20,7 @@ export default function StatsCards({ stats }: { stats: AdminStats }) {
       {cards.map((card) => (
         <div
           key={card.label}
-          className="rounded-xl border border-border bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
+          className="rounded-[18px] bg-white p-6"
         >
           <div className="flex items-center gap-3">
             <card.icon className="size-10 text-primary" />

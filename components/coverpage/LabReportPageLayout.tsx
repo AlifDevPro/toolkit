@@ -26,10 +26,11 @@ import {
   Download,
 } from "lucide-react";
 import TeacherSearch from "./TeacherSearch";
+import CourseSearch from "./CourseSearch";
+import AssignmentNumberStepper from "./AssignmentNumberStepper";
 import StudentNameSearch from "./StudentNameSearch";
 import PdfFileList from "@/components/pdf/PdfFileList";
 import SavedProfilesPopup from "./SavedProfilesPopup";
-import TemplateSelector from "./TemplateSelector";
 import CoverPagePreview from "./CoverPagePreview";
 import type { StudentProfileLocal } from "@/hooks/useLocalProfiles";
 import { getStudentProfiles } from "@/actions/student.actions";
@@ -101,7 +102,7 @@ export default function LabReportPageLayout() {
       courseCode: coverStore.courseCode,
       courseTitle: coverStore.courseTitle,
       experimentName: "",
-      experimentNumber: "",
+      experimentNumber: "01",
       labPartnerNames: "",
       submissionDate: coverStore.submissionDate || new Date().toISOString().split("T")[0],
     },
@@ -181,69 +182,85 @@ export default function LabReportPageLayout() {
       <SavedProfilesPopup onSelect={handleProfileSelect} />
 
       <div className="flex w-full flex-col gap-6 lg:w-1/2">
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="rounded-[18px] bg-white p-6 sm:p-8">
           <div className="mb-4 flex items-center gap-2">
-            <div className="flex size-9 items-center justify-center rounded-lg" style={{ backgroundColor: 'rgba(79, 57, 246, 0.1)' }}>
-              <User className="size-5" style={{ color: '#4f39f6' }} />
+            <div className="flex size-9 items-center justify-center rounded-lg" style={{ backgroundColor: 'rgba(29, 29, 31, 0.06)' }}>
+              <User className="size-5" style={{ color: '#0071e3' }} />
             </div>
-            <h3 className="font-semibold text-gray-900">Student Details</h3>
+            <h3 className="text-[21px] font-semibold tracking-[-0.02em] text-[#1d1d1f]">Student Details</h3>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Student Name</Label>
+              <Label className="text-[13px] font-medium text-[#6e6e73]">Student Name</Label>
               <div className="mt-1.5">
                 <StudentNameSearch value={form.watch("studentName")} onInputChange={(v) => form.setValue("studentName", v)} onSelectProfile={handleProfileSelect} profiles={allProfiles} className="h-12 px-4 text-base" />
               </div>
             </div>
-            <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Student ID</Label><Input {...form.register("studentId")} placeholder="e.g. 221-15-1234" className="mt-1.5 h-12 px-4 text-base font-mono" /></div>
-            <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Section</Label><Input {...form.register("section")} placeholder="e.g. B" className="mt-1.5 h-12 px-4 text-base" /></div>
-            <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Semester</Label><Input {...form.register("semester")} placeholder="e.g. 5th" className="mt-1.5 h-12 px-4 text-base" /></div>
-            <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Department</Label><Input {...form.register("department")} placeholder="e.g. CSE" className="mt-1.5 h-12 px-4 text-base" /></div>
-            <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">University</Label><Input {...form.register("studentUniversity")} placeholder={DEFAULT_UNIVERSITY} className="mt-1.5 h-12 px-4 text-base" /></div>
+            <div><Label className="text-[13px] font-medium text-[#6e6e73]">Student ID</Label><Input {...form.register("studentId")} placeholder="e.g. 221-15-1234" className="mt-1.5 h-12 px-4 text-base font-mono" /></div>
+            <div><Label className="text-[13px] font-medium text-[#6e6e73]">Section</Label><Input {...form.register("section")} placeholder="e.g. B" className="mt-1.5 h-12 px-4 text-base" /></div>
+            <div><Label className="text-[13px] font-medium text-[#6e6e73]">Semester</Label><Input {...form.register("semester")} placeholder="e.g. 5th" className="mt-1.5 h-12 px-4 text-base" /></div>
+            <div><Label className="text-[13px] font-medium text-[#6e6e73]">Department</Label><Input {...form.register("department")} placeholder="e.g. CSE" className="mt-1.5 h-12 px-4 text-base" /></div>
+            <div><Label className="text-[13px] font-medium text-[#6e6e73]">University</Label><Input {...form.register("studentUniversity")} placeholder={DEFAULT_UNIVERSITY} className="mt-1.5 h-12 px-4 text-base" /></div>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="rounded-[18px] bg-white p-6 sm:p-8">
           <div className="mb-4 flex items-center gap-2">
-            <div className="flex size-9 items-center justify-center rounded-lg" style={{ backgroundColor: 'rgba(79, 57, 246, 0.1)' }}>
-              <GraduationCap className="size-5" style={{ color: '#4f39f6' }} />
+            <div className="flex size-9 items-center justify-center rounded-lg" style={{ backgroundColor: 'rgba(29, 29, 31, 0.06)' }}>
+              <GraduationCap className="size-5" style={{ color: '#0071e3' }} />
             </div>
-            <h3 className="font-semibold text-gray-900">Teacher Details</h3>
+            <h3 className="text-[21px] font-semibold tracking-[-0.02em] text-[#1d1d1f]">Teacher Details</h3>
           </div>
           <div className="space-y-4">
             <div>
-              <Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Teacher Name</Label>
+              <Label className="text-[13px] font-medium text-[#6e6e73]">Teacher Name</Label>
               <div className="mt-1.5">
                 <TeacherSearch value={form.watch("teacherName")} onInputChange={(v) => form.setValue("teacherName", v)} onChange={(t) => { if (t) { form.setValue("teacherName", t.name); form.setValue("teacherDesignation", t.designation ?? ""); form.setValue("teacherDepartment", t.department ?? ""); } }} onDesignation={(d) => form.setValue("teacherDesignation", d)} onDepartment={(d) => form.setValue("teacherDepartment", d)} className="h-12 px-4 text-base" />
               </div>
             </div>
-            <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Designation</Label><Input {...form.register("teacherDesignation")} placeholder="e.g. Lecturer" className="mt-1.5 h-12 px-4 text-base" /></div>
-            <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Teacher Department</Label><Input {...form.register("teacherDepartment")} placeholder="e.g. Computer Science & Engineering" className="mt-1.5 h-12 px-4 text-base" /></div>
-            <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">University</Label><Input {...form.register("teacherUniversity")} placeholder={DEFAULT_UNIVERSITY} className="mt-1.5 h-12 px-4 text-base" /></div>
+            <div><Label className="text-[13px] font-medium text-[#6e6e73]">Designation</Label><Input {...form.register("teacherDesignation")} placeholder="e.g. Lecturer" className="mt-1.5 h-12 px-4 text-base" /></div>
+            <div><Label className="text-[13px] font-medium text-[#6e6e73]">Teacher Department</Label><Input {...form.register("teacherDepartment")} placeholder="e.g. Computer Science & Engineering" className="mt-1.5 h-12 px-4 text-base" /></div>
+            <div><Label className="text-[13px] font-medium text-[#6e6e73]">University</Label><Input {...form.register("teacherUniversity")} placeholder={DEFAULT_UNIVERSITY} className="mt-1.5 h-12 px-4 text-base" /></div>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="rounded-[18px] bg-white p-6 sm:p-8">
           <div className="mb-4 flex items-center gap-2">
-            <div className="flex size-9 items-center justify-center rounded-lg" style={{ backgroundColor: 'rgba(79, 57, 246, 0.1)' }}>
-              <FlaskConical className="size-5" style={{ color: '#4f39f6' }} />
+            <div className="flex size-9 items-center justify-center rounded-lg" style={{ backgroundColor: 'rgba(29, 29, 31, 0.06)' }}>
+              <FlaskConical className="size-5" style={{ color: '#0071e3' }} />
             </div>
-            <h3 className="font-semibold text-gray-900">Lab Report Details</h3>
+            <h3 className="text-[21px] font-semibold tracking-[-0.02em] text-[#1d1d1f]">Lab Report Details</h3>
           </div>
           <div className="space-y-4">
-            <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Experiment Name</Label><Input {...form.register("experimentName")} placeholder="e.g. Ohm's Law" className="mt-1.5 h-12 px-4 text-base" /></div>
-            <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Experiment Number</Label><Input {...form.register("experimentNumber")} placeholder="e.g. 01" className="mt-1.5 h-12 px-4 text-base" /></div>
-            <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Course Code</Label><Input {...form.register("courseCode")} placeholder="e.g. CSE101" className="mt-1.5 h-12 px-4 text-base font-mono" /></div>
-            <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Course Name</Label><Input {...form.register("courseTitle")} placeholder="e.g. Physics Lab" className="mt-1.5 h-12 px-4 text-base" /></div>
-            <div><Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Submission Date</Label><Input {...form.register("submissionDate")} type="date" className="mt-1.5 h-12 px-4 text-base" /></div>
+            <div><Label className="text-[13px] font-medium text-[#6e6e73]">Experiment Name</Label><Input {...form.register("experimentName")} placeholder="e.g. Ohm's Law" className="mt-1.5 h-12 px-4 text-base" /></div>
+            <div>
+              <Label className="text-[13px] font-medium text-[#6e6e73]">Experiment Number</Label>
+              <AssignmentNumberStepper
+                label="Experiment number"
+                value={form.watch("experimentNumber")}
+                onChange={(value) => form.setValue("experimentNumber", value, { shouldValidate: true })}
+              />
+            </div>
+            <div>
+              <Label className="text-[13px] font-medium text-[#6e6e73]">Course Name</Label>
+              <div className="mt-1.5">
+                <CourseSearch value={form.watch("courseTitle")} onInputChange={(v) => form.setValue("courseTitle", v)} onSelectCourse={(course) => { form.setValue("courseCode", course.courseCode); form.setValue("courseTitle", course.courseTitle); }} placeholder="Search course name" className="h-12 px-4 text-base" ariaLabel="Course name" />
+              </div>
+            </div>
+            <div>
+              <Label className="text-[13px] font-medium text-[#6e6e73]">Course Code</Label>
+              <div className="mt-1.5">
+                <CourseSearch mono value={form.watch("courseCode")} onInputChange={(v) => form.setValue("courseCode", v)} onSelectCourse={(course) => { form.setValue("courseCode", course.courseCode); form.setValue("courseTitle", course.courseTitle); }} placeholder="e.g. CSE101" className="h-12 px-4 text-base" ariaLabel="Course code" />
+              </div>
+            </div>
+            <div><Label className="text-[13px] font-medium text-[#6e6e73]">Submission Date</Label><Input {...form.register("submissionDate")} type="date" className="mt-1.5 h-12 px-4 text-base" /></div>
           </div>
         </div>
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-6 lg:w-1/2">
-        <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-          <TemplateSelector type="lab-report" />
-          <h3 className="mb-3 font-semibold text-gray-900">Template Preview</h3>
+        <div className="rounded-[18px] bg-white p-5 sm:p-6">
+          <h3 className="mb-3 text-[21px] font-semibold tracking-[-0.02em] text-[#1d1d1f]">Preview</h3>
           <CoverPagePreview
             coverPdfBytes={coverPdfBytes}
             files={files}
@@ -253,18 +270,18 @@ export default function LabReportPageLayout() {
           />
         </div>
 
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="rounded-[18px] bg-white p-6 sm:p-8">
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="flex size-9 items-center justify-center rounded-lg" style={{ backgroundColor: 'rgba(79, 57, 246, 0.1)' }}>
-                <Paperclip className="size-5" style={{ color: '#4f39f6' }} />
+              <div className="flex size-9 items-center justify-center rounded-lg" style={{ backgroundColor: 'rgba(29, 29, 31, 0.06)' }}>
+                <Paperclip className="size-5" style={{ color: '#0071e3' }} />
               </div>
-              <h3 className="font-semibold text-gray-900">Optional: Add document</h3>
+              <h3 className="text-[21px] font-semibold tracking-[-0.02em] text-[#1d1d1f]">Optional: Add document</h3>
             </div>
-            <Button type="button" size="sm" onClick={() => inputRef.current?.click()} className="gap-1.5 text-white hover:text-white" style={{ backgroundColor: '#4f39f6' }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#4228e0'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#4f39f6'}><Upload className="size-4" />Upload PDF</Button>
+            <Button type="button" size="sm" onClick={() => inputRef.current?.click()} className="gap-1.5 text-white hover:text-white" style={{ backgroundColor: '#0071e3' }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#0077ed'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#0071e3'}><Upload className="size-4" />Upload PDF</Button>
           </div>
           <input ref={inputRef} type="file" accept="application/pdf" multiple className="hidden" onChange={(e) => { if (e.target.files && e.target.files.length > 0) { handleMultipleUpload(e.target.files); } e.target.value = ""; }} />
-          <div onClick={() => inputRef.current?.click()} onDrop={(e) => { e.preventDefault(); if (e.dataTransfer.files.length > 0) { handleMultipleUpload(e.dataTransfer.files); } }} onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; }} className="flex min-h-[180px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 bg-gray-50/50 py-8 transition-colors hover:border-indigo-400 hover:bg-indigo-50/30">
+          <div onClick={() => inputRef.current?.click()} onDrop={(e) => { e.preventDefault(); if (e.dataTransfer.files.length > 0) { handleMultipleUpload(e.dataTransfer.files); } }} onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; }} className="flex min-h-[180px] cursor-pointer flex-col items-center justify-center rounded-[18px] bg-[#f5f5f7] py-8 transition-colors hover:bg-[#ececf0]">
             {files.length > 0 ? (
               <div className="w-full space-y-4 px-4">
                 <PdfFileList files={files} onFilesChange={setFiles} />
@@ -280,17 +297,17 @@ export default function LabReportPageLayout() {
           </div>
           {coverPdfBytes && (
             <div className="mt-4 space-y-3">
-              <p className="text-xs font-medium uppercase tracking-wide text-gray-500">Download</p>
+              <p className="text-[13px] font-medium text-[#6e6e73]">Download</p>
               <div className="flex flex-col gap-2 sm:flex-row">
-                <Button type="button" onClick={() => { const bytes = coverOnlyBytes ?? coverPdfBytes; if (!bytes) return; const blob = new Blob([bytes as BlobPart], { type: "application/pdf" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "lab-report-cover.pdf"; a.click(); URL.revokeObjectURL(a.href); }} variant="outline" className="flex-1 gap-2 border-indigo-300 text-indigo-700 hover:bg-indigo-50"><Download className="size-4" />Cover Only</Button>
-                <Button type="button" onClick={() => { if (!coverPdfBytes || files.length === 0) return; const blob = new Blob([coverPdfBytes as BlobPart], { type: "application/pdf" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "lab-report-with-cover.pdf"; a.click(); URL.revokeObjectURL(a.href); }} disabled={files.length === 0} className="flex-1 gap-2 bg-indigo-600 hover:bg-indigo-700" title={files.length === 0 ? "Upload PDF(s) above to merge with cover" : undefined}><Download className="size-4" />Cover + Document</Button>
+                <Button type="button" onClick={() => { const bytes = coverOnlyBytes ?? coverPdfBytes; if (!bytes) return; const blob = new Blob([bytes as BlobPart], { type: "application/pdf" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "lab-report-cover.pdf"; a.click(); URL.revokeObjectURL(a.href); }} variant="outline" className="flex-1 gap-2 border-[#d2d2d7] text-[#1d1d1f] hover:bg-[#f5f5f7]"><Download className="size-4" />Cover Only</Button>
+                <Button type="button" onClick={() => { if (!coverPdfBytes || files.length === 0) return; const blob = new Blob([coverPdfBytes as BlobPart], { type: "application/pdf" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "lab-report-with-cover.pdf"; a.click(); URL.revokeObjectURL(a.href); }} disabled={files.length === 0} className="flex-1 gap-2 bg-primary hover:bg-[var(--primary-hover)]" title={files.length === 0 ? "Upload PDF(s) above to merge with cover" : undefined}><Download className="size-4" />Cover + Document</Button>
               </div>
             </div>
           )}
         </div>
 
         <div className="flex justify-end">
-          <Button type="submit" disabled={isGenerating} className="w-full gap-2 px-8 py-6 text-base font-semibold text-white hover:text-white sm:w-auto" style={{ backgroundColor: isGenerating ? '#9ca3af' : '#4f39f6' }} onMouseEnter={(e) => !isGenerating && (e.currentTarget.style.backgroundColor = '#4228e0')} onMouseLeave={(e) => !isGenerating && (e.currentTarget.style.backgroundColor = '#4f39f6')}>{isGenerating ? "Generating..." : "Generate Cover Page"}</Button>
+          <Button type="submit" disabled={isGenerating} className="w-full gap-2 px-8 py-6 text-base font-semibold text-white hover:text-white sm:w-auto" style={{ backgroundColor: isGenerating ? '#9ca3af' : '#0071e3' }} onMouseEnter={(e) => !isGenerating && (e.currentTarget.style.backgroundColor = '#0077ed')} onMouseLeave={(e) => !isGenerating && (e.currentTarget.style.backgroundColor = '#0071e3')}>{isGenerating ? "Generating..." : "Generate Cover Page"}</Button>
         </div>
       </div>
     </form>

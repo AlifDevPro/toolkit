@@ -13,11 +13,12 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#4f39f6",
-          borderRadius: 6,
-          fontSize: 18,
-          fontWeight: 700,
+          background: "#1d1d1f",
+          borderRadius: 8,
+          fontSize: 11,
+          fontWeight: 600,
           color: "white",
+          letterSpacing: "-0.04em",
         }}
       >
         DIU

@@ -5,7 +5,7 @@ import CoverPageLayout from "@/components/coverpage/CoverPageLayout";
 import SettingsForm from "@/components/profile/SettingsForm";
 
 export const metadata: Metadata = {
-  title: "Settings | CoverPage",
+  title: "Settings",
   description: "Manage your account settings",
 };
 
@@ -18,7 +18,7 @@ export default async function SettingsPage() {
   return (
     <CoverPageLayout>
       <div className="mx-auto w-full max-w-4xl">
-        <h1 className="font-heading mb-8 text-2xl font-semibold text-gray-900">Settings</h1>
+        <h1 className="apple-headline mb-10 text-center text-[40px]">Settings</h1>
         <SettingsForm session={session} />
       </div>
     </CoverPageLayout>

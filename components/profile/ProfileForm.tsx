@@ -188,23 +188,23 @@ export default function ProfileForm() {
   if (isLoading) {
     return (
       <div className="flex min-h-[400px] items-center justify-center">
-        <Loader2 className="size-8 animate-spin" style={{ color: '#4f39f6' }} />
+        <Loader2 className="size-8 animate-spin" style={{ color: '#0071e3' }} />
       </div>
     );
   }
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-      <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+      <div className="rounded-[18px] bg-white p-6 sm:p-8">
         <div className="mb-4 flex items-center gap-2">
-          <div className="flex size-9 items-center justify-center rounded-lg" style={{ backgroundColor: 'rgba(79, 57, 246, 0.1)' }}>
-            <User className="size-5" style={{ color: '#4f39f6' }} />
+          <div className="flex size-9 items-center justify-center rounded-lg" style={{ backgroundColor: 'rgba(29, 29, 31, 0.06)' }}>
+            <User className="size-5" style={{ color: '#0071e3' }} />
           </div>
-          <h3 className="font-semibold text-gray-900">Personal Information</h3>
+          <h3 className="text-[21px] font-semibold tracking-[-0.02em] text-[#1d1d1f]">Personal Information</h3>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Full Name</Label>
+            <Label className="text-[13px] font-medium text-[#6e6e73]">Full Name</Label>
             <Input
               {...form.register("studentName")}
               placeholder="e.g. John Doe"
@@ -215,7 +215,7 @@ export default function ProfileForm() {
             )}
           </div>
           <div>
-            <Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Student ID</Label>
+            <Label className="text-[13px] font-medium text-[#6e6e73]">Student ID</Label>
             <Input
               {...form.register("studentId")}
               placeholder="e.g. 221-15-1234"
@@ -228,16 +228,16 @@ export default function ProfileForm() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+      <div className="rounded-[18px] bg-white p-6 sm:p-8">
         <div className="mb-4 flex items-center gap-2">
-          <div className="flex size-9 items-center justify-center rounded-lg" style={{ backgroundColor: 'rgba(79, 57, 246, 0.1)' }}>
-            <GraduationCap className="size-5" style={{ color: '#4f39f6' }} />
+          <div className="flex size-9 items-center justify-center rounded-lg" style={{ backgroundColor: 'rgba(29, 29, 31, 0.06)' }}>
+            <GraduationCap className="size-5" style={{ color: '#0071e3' }} />
           </div>
-          <h3 className="font-semibold text-gray-900">Academic Information</h3>
+          <h3 className="text-[21px] font-semibold tracking-[-0.02em] text-[#1d1d1f]">Academic Information</h3>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Department</Label>
+            <Label className="text-[13px] font-medium text-[#6e6e73]">Department</Label>
             <Input
               {...form.register("department")}
               placeholder="e.g. CSE"
@@ -248,7 +248,7 @@ export default function ProfileForm() {
             )}
           </div>
           <div>
-            <Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Section</Label>
+            <Label className="text-[13px] font-medium text-[#6e6e73]">Section</Label>
             <Input
               {...form.register("section")}
               placeholder="e.g. B"
@@ -259,7 +259,7 @@ export default function ProfileForm() {
             )}
           </div>
           <div>
-            <Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Semester</Label>
+            <Label className="text-[13px] font-medium text-[#6e6e73]">Semester</Label>
             <Input
               {...form.register("semester")}
               placeholder="e.g. 5th"
@@ -270,7 +270,7 @@ export default function ProfileForm() {
             )}
           </div>
           <div>
-            <Label className="text-xs font-medium uppercase tracking-wide text-gray-500">Batch</Label>
+            <Label className="text-[13px] font-medium text-[#6e6e73]">Batch</Label>
             <Input
               {...form.register("batch")}
               placeholder="e.g. 60"
@@ -281,7 +281,7 @@ export default function ProfileForm() {
             )}
           </div>
           <div className="sm:col-span-2">
-            <Label className="text-xs font-medium uppercase tracking-wide text-gray-500">University</Label>
+            <Label className="text-[13px] font-medium text-[#6e6e73]">University</Label>
             <Input
               {...form.register("university")}
               placeholder={DEFAULT_UNIVERSITY}
@@ -311,9 +311,9 @@ export default function ProfileForm() {
           type="submit"
           disabled={isSaving}
           className="gap-2 px-8 py-6 text-base font-semibold text-white hover:text-white"
-          style={{ backgroundColor: isSaving ? '#9ca3af' : '#4f39f6' }}
-          onMouseEnter={(e) => !isSaving && (e.currentTarget.style.backgroundColor = '#4228e0')}
-          onMouseLeave={(e) => !isSaving && (e.currentTarget.style.backgroundColor = '#4f39f6')}
+          style={{ backgroundColor: isSaving ? '#9ca3af' : '#0071e3' }}
+          onMouseEnter={(e) => !isSaving && (e.currentTarget.style.backgroundColor = '#0077ed')}
+          onMouseLeave={(e) => !isSaving && (e.currentTarget.style.backgroundColor = '#0071e3')}
         >
           {isSaving ? (
             <>

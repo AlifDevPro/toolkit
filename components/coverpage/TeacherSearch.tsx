@@ -126,7 +126,7 @@ export default function TeacherSearch({
       </div>
       {showDropdown && (
         <div
-          className="absolute top-full z-50 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-border bg-white shadow-md"
+          className="absolute top-full z-50 mt-2 max-h-60 w-full overflow-auto rounded-2xl border border-black/5 bg-white/95 shadow-[0_12px_40px_rgba(0,0,0,0.12)] backdrop-blur-xl"
           role="listbox"
         >
           {results.length === 0 && !loading ? (
